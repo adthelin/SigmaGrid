@@ -2103,7 +2103,7 @@ window.addEventListener('load',function(){
 
 // ══ EMAIL LOGIN + CLOUD SYNC (Supabase) ════════════════════════════
 // Paste your Supabase Project URL and anon public key below to turn on email login and cross-device sync.
-var SG_CLOUD={url:'',key:''};
+var SG_CLOUD={url:'https://finwvnnscbrgydhzcvsz.supabase.co',key:'sb_publishable_f8kIFEg9Lmp8IsK_spV4Tg_GUcVTdeO'};
 var SG_SYNC=['sg-lab2','sg-lvh','sg-sessions','sg-accent'],cloudT=null,cloudApply=false;
 function cloudOn(){return !!(SG_CLOUD.url&&SG_CLOUD.key);}
 function cloudSession(){try{return JSON.parse(localStorage.getItem('sg-auth')||'null');}catch(e){return null;}}
