@@ -2108,7 +2108,7 @@ var SG_SYNC=['sg-lab2','sg-lvh','sg-sessions','sg-accent'],cloudT=null,cloudAppl
 function cloudOn(){return !!(SG_CLOUD.url&&SG_CLOUD.key);}
 function cloudSession(){try{return JSON.parse(localStorage.getItem('sg-auth')||'null');}catch(e){return null;}}
 function cloudName(){var s=cloudSession();return s&&s.user&&s.user.email?s.user.email.split('@')[0]:null;}
-function cloudStat(m){var u=document.getElementById('upill');if(u)u.title=m;}
+function cloudStat(m,ok){var u=document.getElementById('upill');if(!u)return;u.title=m;var n=cloudName();if(n)u.textContent=n+(ok?' ✓':' ⚠');}
 function cloudReq(path,o,tok){
   o=o||{};var h={apikey:SG_CLOUD.key,'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;Object.assign(h,o.headers||{});
   return fetch(SG_CLOUD.url.replace(/\/$/,'')+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined,keepalive:!!o.keepalive}).then(function(r){
@@ -2125,7 +2125,7 @@ function cloudSnap(){return {trades:labT,levelHistory:labH,sessions:savedSession
 function cloudSend(now){
   return cloudToken().then(function(tk){var s=cloudSession();
     return cloudReq('/rest/v1/user_data?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:s.user.id,data:cloudSnap(),updated_at:new Date().toISOString()},keepalive:!!now},tk);
-  }).then(function(){localStorage.removeItem('sg-dirty');cloudStat('Saved to your account');},function(e){localStorage.setItem('sg-dirty','1');cloudStat('Not synced yet: '+e.message);throw e;});
+  }).then(function(){localStorage.removeItem('sg-dirty');cloudStat('Saved to your account',true);},function(e){localStorage.setItem('sg-dirty','1');cloudStat('Not synced yet: '+e.message);throw e;});
 }
 function cloudPush(now){
   if(!cloudOn()||!cloudSession()||cloudApply)return;
@@ -2133,30 +2133,53 @@ function cloudPush(now){
   var go=function(){cloudT=null;cloudSend(now).catch(function(){});};
   if(now)go();else cloudT=setTimeout(go,1500);
 }
+function cloudWipe(){
+  labT=[];labH={};savedSessions={};
+  SG_SYNC.concat(['sg-finnhub-key','sg-adopt','sg-dirty']).forEach(function(k){localStorage.removeItem(k);});
+}
+// Local data always belongs to exactly one account. A different account never inherits it.
+function cloudClaim(){
+  var s=cloudSession();if(!s||!s.user)return;
+  var uid=s.user.id,own=localStorage.getItem('sg-uid'),has=labT.length||Object.keys(savedSessions).length||Object.keys(labH).length;
+  cloudApply=true;
+  if(own&&own!==uid)cloudWipe();
+  else if(!own&&has){if(confirm('This browser has trades or levels saved before accounts existed. Add them to '+s.user.email+'?'))localStorage.setItem('sg-adopt','1');else cloudWipe();}
+  var pend=localStorage.getItem('sg-pend-'+uid);
+  if(pend){try{var q=JSON.parse(pend);labT=q.trades||[];labH=q.levelHistory||{};savedSessions=q.sessions||{};localStorage.setItem('sg-dirty','1');}catch(e){}localStorage.removeItem('sg-pend-'+uid);}
+  localStorage.setItem('sg-uid',uid);
+  cloudApply=false;
+}
 function cloudPull(){
+  cloudClaim();
   cloudToken().then(function(tk){var s=cloudSession();return cloudReq('/rest/v1/user_data?select=data&user_id=eq.'+s.user.id,{},tk);}).then(function(rows){
-    var s=cloudSession(),same=localStorage.getItem('sg-uid')===s.user.id,dirty=localStorage.getItem('sg-dirty')==='1',c=rows&&rows[0]&&rows[0].data;
+    var dirty=localStorage.getItem('sg-dirty')==='1',adopt=localStorage.getItem('sg-adopt')==='1',c=rows&&rows[0]&&rows[0].data;
     cloudApply=true;
-    if(c&&!(same&&dirty)){
-      if(same){labT=c.trades||[];labH=c.levelHistory||{};savedSessions=c.sessions||{};}
-      else{var ids={};labT.forEach(function(t){ids[t.id]=1;});(c.trades||[]).forEach(function(t){if(!ids[t.id])labT.push(t);});labH=Object.assign({},c.levelHistory||{},labH);savedSessions=Object.assign({},c.sessions||{},savedSessions);}
+    if(c&&!dirty){
+      if(adopt){var ids={};labT.forEach(function(t){ids[t.id]=1;});(c.trades||[]).forEach(function(t){if(!ids[t.id])labT.push(t);});labH=Object.assign({},c.levelHistory||{},labH);savedSessions=Object.assign({},c.sessions||{},savedSessions);}
+      else{labT=c.trades||[];labH=c.levelHistory||{};savedSessions=c.sessions||{};}
       if(c.accent&&typeof setAccent==='function')setAccent(c.accent);
     }
-    localStorage.setItem('sg-lab2',JSON.stringify(labT));localStorage.setItem('sg-lvh',JSON.stringify(labH));localStorage.setItem('sg-sessions',JSON.stringify(savedSessions));localStorage.setItem('sg-uid',s.user.id);
+    localStorage.setItem('sg-lab2',JSON.stringify(labT));localStorage.setItem('sg-lvh',JSON.stringify(labH));localStorage.setItem('sg-sessions',JSON.stringify(savedSessions));localStorage.removeItem('sg-adopt');
     cloudApply=false;
     renderSessionChips();renderLab();if(document.getElementById('levels-container'))renderLevels();
-    if(!c||!same||dirty)cloudPush(true);else cloudStat('Synced');
+    if(!c||dirty||adopt)cloudPush(true);else cloudStat('Synced',true);
   }).catch(function(e){cloudApply=false;if(/jwt|expired|invalid|not signed|refresh/i.test(e.message)){localStorage.removeItem('sg-auth');showPage('pg-login');}else cloudStat('Offline: using data on this device');});
 }
 function cloudEnter(){
+  cloudClaim();
   document.getElementById('upill').textContent=cloudName();
   showPage('pg-app');buildDayStrip();selectDay(autoDay());renderSessionChips();cloudPull();
 }
-function cloudLogout(){
-  if(!cloudOn()||!cloudSession())return;
-  var clear=function(){['sg-auth','sg-uid','sg-dirty'].concat(SG_SYNC).forEach(function(k){localStorage.removeItem(k);});labT=[];labH={};savedSessions={};};
-  clearTimeout(cloudT);
-  cloudSend(false).then(clear,function(){localStorage.removeItem('sg-auth');});
+function cloudReload(){location.reload();}
+function cloudSignOut(){
+  var s=cloudSession(),uid=s.user.id;clearTimeout(cloudT);cloudT=null;
+  var fin=function(keep){
+    if(keep)localStorage.setItem('sg-pend-'+uid,JSON.stringify(cloudSnap()));
+    cloudApply=true;
+    ['sg-auth','sg-uid','sg-dirty'].concat(SG_SYNC).forEach(function(k){localStorage.removeItem(k);});
+    cloudReload();
+  };
+  Promise.race([cloudSend(false),new Promise(function(_,no){setTimeout(function(){no(new Error('timeout'));},4000);})]).then(function(){fin(false);},function(){fin(true);});
 }
 function cloudAuth(up){
   var em=labEl('cl-email').value.trim(),pw=labEl('cl-pass').value,err=labEl('cl-err');err.textContent='';
@@ -2284,7 +2307,8 @@ window.addEventListener('load',function(){
   document.getElementById('levels-container').addEventListener('click',function(e){var cell=e.target.closest('.copyable');if(!cell)return;e.stopPropagation();var txt=cell.textContent.trim();if(!txt||txt==='—')return;function fallbackCopy(value){var ta=document.createElement('textarea');ta.value=value;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy');}catch(err){}document.body.removeChild(ta);if(ok)toast('Copied: '+value);else toast('Copy failed — select and copy manually');}if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(function(){toast('Copied: '+txt);}).catch(function(){fallbackCopy(txt);});}else{fallbackCopy(txt);}});
   document.getElementById('btn-theme').addEventListener('click',function(){setTheme(document.body.dataset.theme==='dark'?'light':'dark');});
   document.getElementById('btn-logout').addEventListener('click',function(){
-    localStorage.removeItem('sg-name');weekData={};cloudLogout();
+    if(cloudOn()&&cloudSession()){cloudSignOut();return;}
+    localStorage.removeItem('sg-name');weekData={};
     document.getElementById('inp-name').value='';document.getElementById('inp-rem').checked=false;
     showPage('pg-welcome');
     var p=document.querySelector('.wl-prog');p.style.animation='none';void p.offsetWidth;p.style.animation='prog 3s ease forwards';
