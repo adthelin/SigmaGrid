@@ -402,11 +402,20 @@ body[data-accent]:not([data-accent="blue"]):not([data-theme="light"]) #pg-app{ba
   <div class="lcard">
     <div class="lcard-title"><b>Σ</b>Grid<span style="color:var(--tx3)">.</span></div>
     <div class="lcard-sub">Enter your name to access the dashboard</div>
-    <label class="lcard-lbl" for="inp-name">Your name</label>
+    <div id="login-name-box"><label class="lcard-lbl" for="inp-name">Your name</label>
     <input class="lcard-inp" id="inp-name" type="text" placeholder="e.g. Alex" autocomplete="off" maxlength="32">
     <div class="lcard-err" id="login-err"></div>
     <label class="lcard-rem"><input type="checkbox" id="inp-rem"><span>Remember me on this device</span></label>
-    <button class="lcard-btn" id="btn-login">Enter &Sigma;Grid &rarr;</button>
+    <button class="lcard-btn" id="btn-login">Enter &Sigma;Grid &rarr;</button></div>
+    <div id="cloud-auth" style="display:none">
+      <label class="lcard-lbl" for="cl-email">Email</label>
+      <input class="lcard-inp" id="cl-email" type="email" autocomplete="email" placeholder="you@example.com">
+      <label class="lcard-lbl" for="cl-pass" style="margin-top:10px">Password</label>
+      <input class="lcard-inp" id="cl-pass" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+      <div class="lcard-err" id="cl-err"></div>
+      <button class="lcard-btn" id="cl-in">Sign in &rarr;</button>
+      <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:13px"><a href="#" id="cl-up" style="color:var(--ac2)">Create account</a><a href="#" id="cl-fp" style="color:var(--ac2)">Forgot password?</a></div>
+    </div>
   </div>
 </div>
 
@@ -842,9 +851,7 @@ function rnd(v,r){
 }
 function fmtNum(v,dec){
   if(v===undefined||v===null||isNaN(v))return '—';
-  var p=v.toFixed(dec).split('.');
-  p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');
-  return p.join('.');
+  return v.toFixed(dec);
 }
 function emCalc(sp,iv,dte){return sp*(iv/100)*Math.sqrt(dte/365);}
 function normalPDF(x,mean,sd){return Math.exp(-0.5*Math.pow((x-mean)/sd,2))/(sd*Math.sqrt(2*Math.PI));}
@@ -1154,10 +1161,17 @@ function _drawBellCurve(canvasId,canvas,ticker,data){
 // ══ LEVELS PAGE ════════════════════════════════════════════════════
 
 function exportLevelsCSV(){
-  var rows=[]; rows.push(['Session','Day','Ticker','Level','Value','Date']);
-  Object.keys(weekData).forEach(function(sk){var wd=weekData[sk],cols=wd.group==='futures'?FUTURES_COLS:STOCKS_COLS,tickers=wd.group==='futures'?FORD:(wd.group==='stocks'?SORD:SEORD);tickers.forEach(function(tk){var d=wd.results[tk];if(!d)return;cols.forEach(function(col){var v=col==='EM'?fmtNum(d.em,2):(d.levels[col]!==undefined?fmtNum(d.levels[col],d.dec):'');rows.push([wd.label,wd.day,tk,col,v,labIso(wd.dateShort)||'']);});});});
-  var csv=rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
-  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='SigmaGrid-levels.csv';a.click();URL.revokeObjectURL(url);toast('CSV exported — import into Google Sheets');
+  var rows=[['Session','Day','Ticker','Settlement ($)','IV (%)','DTE','EM'].concat(LV_ALL)],GN={futures:'Futures',stocks:'Stocks',sectors:'Sectors'};
+  Object.keys(weekData).forEach(function(sk){
+    var wd=weekData[sk],tks=wd.group==='futures'?FORD:wd.group==='stocks'?SORD:SEORD,di=DAYS.indexOf(wd.day);
+    tks.forEach(function(tk){var d=wd.results[tk];if(!d)return;
+      rows.push([DLABELS[di].slice(0,3)+' '+wd.dateShort+' — '+GN[wd.group],wd.day,tk,d.sp,d.iv,d.dte,+d.em.toFixed(4)].concat(LV_ALL.map(function(k){return d.levels[k]===undefined?'':+Number(d.levels[k]).toFixed(d.dec);})));});
+  });
+  if(rows.length<2){toast('Calculate some levels first');return;}
+  var csv='\uFEFF'+rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+  var u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+  a.href=u;a.download='SigmaGrid-levels.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);
+  toast('Exported '+(rows.length-1)+' rows');
 }
 
 function renderLevels(){
@@ -2006,6 +2020,7 @@ window.addEventListener('load',function(){
 });
 
 // ══ LEVELS: IMPORT FROM CSV ════════════════════════════════════════
+var LV_ALL=['L-Final','L4','L3','L2','L1','MP','H1','H2','H3','H4','H-Final','x3-','x2-','x1-','x1+','x2+','x3+'];
 function lvParseCSV(t){
   var rows=[],r=[],f='',q=false,i,c;t=t.replace(/^\uFEFF/,'');
   for(i=0;i<t.length;i++){c=t[i];
@@ -2018,29 +2033,34 @@ function lvParseCSV(t){
   if(f!==''||r.length){r.push(f);rows.push(r);}
   return rows;
 }
+function lvNum(v){var n=parseFloat(String(v==null?'':v).replace(/[$,%\s]/g,''));return isNaN(n)?null:n;}
+function lvDate(v){v=String(v||'').trim();return /^\d{4}-\d{2}-\d{2}/.test(v)?v.slice(0,10):(labIso(v)||'');}
 function importLevelsCSV(file){
   var rd=new FileReader();
   rd.onload=function(){
     try{
-      var rows=lvParseCSV(String(rd.result)),h=rows.shift().map(function(x){return x.trim().toLowerCase();});
-      var ix={day:h.indexOf('day'),tk:h.indexOf('ticker'),lv:h.indexOf('level'),val:h.indexOf('value'),dt:h.indexOf('date')};
-      if(ix.day<0||ix.tk<0||ix.lv<0||ix.val<0)throw 0;
-      var grp={},num=function(v){var n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?null:n;};
+      var rows=lvParseCSV(String(rd.result)),h=rows.shift().map(function(x){return x.trim().toLowerCase();}),LC={};
+      var ix={ses:h.indexOf('session'),day:h.indexOf('day'),tk:h.indexOf('ticker'),lv:h.indexOf('level'),val:h.indexOf('value'),dt:h.indexOf('date'),em:h.indexOf('em'),sp:-1,iv:-1};
+      h.forEach(function(x,i){if(x.indexOf('settlement')===0)ix.sp=i;if(x.indexOf('iv')===0)ix.iv=i;LV_ALL.forEach(function(k){if(x===k.toLowerCase())LC[k]=i;});});
+      if(ix.day<0||ix.tk<0||(ix.val<0&&ix.sp<0))throw 0;
+      var grp={},estIV=false;
       rows.forEach(function(r){
-        var tk=(r[ix.tk]||'').trim().toUpperCase(),dy=(r[ix.day]||'').trim().toUpperCase().slice(0,3),lv=stripDayPrefix((r[ix.lv]||'').trim()),v=num(r[ix.val]);
-        var g=FCFG[tk]?'futures':SSCFG[tk]?'stocks':SECCFG[tk]?'sectors':null;
-        if(!g||DAYS.indexOf(dy)<0||!lv||v===null)return;
-        var sk=g==='futures'?'fk-'+dy:g+'-week',e=grp[sk]=grp[sk]||{group:g,day:dy,date:'',tk:{}};
-        if(ix.dt>=0&&/^\d{4}-\d{2}-\d{2}$/.test((r[ix.dt]||'').trim()))e.date=r[ix.dt].trim();
-        (e.tk[tk]=e.tk[tk]||{})[lv]=v;
+        var tk=(r[ix.tk]||'').trim().toUpperCase(),dy=(r[ix.day]||'').trim().toUpperCase().slice(0,3),g=FCFG[tk]?'futures':SSCFG[tk]?'stocks':SECCFG[tk]?'sectors':null;
+        if(!g||DAYS.indexOf(dy)<0)return;
+        var sk=g==='futures'?'fk-'+dy:g+'-week',e=grp[sk]=grp[sk]||{group:g,day:dy,date:'',tk:{}},t=e.tk[tk]=e.tk[tk]||{lv:{}};
+        var dt=ix.dt>=0?lvDate(r[ix.dt]):'';if(!dt&&ix.ses>=0)dt=lvDate(r[ix.ses]);if(dt)e.date=dt;
+        if(ix.sp>=0){var sp=lvNum(r[ix.sp]),iv=ix.iv>=0?lvNum(r[ix.iv]):null,em=ix.em>=0?lvNum(r[ix.em]):null;if(sp!=null)t.sp=sp;if(iv!=null)t.iv=iv;if(em!=null)t.em=em;}
+        Object.keys(LC).forEach(function(k){var v=lvNum(r[LC[k]]);if(v!=null)t.lv[k]=v;});
+        if(ix.lv>=0&&ix.val>=0){var lk=stripDayPrefix((r[ix.lv]||'').trim()),v=lvNum(r[ix.val]);if(v!=null){if(lk==='EM')t.em=v;else t.lv[lk]=v;}}
       });
       var n=0,assumed=false,wk=getWeekDates();
       Object.keys(grp).forEach(function(sk){
         var e=grp[sk],cm=e.group==='futures'?FCFG:e.group==='stocks'?SSCFG:SECCFG,dte=DTE_MAP[e.day],res={};
         Object.keys(e.tk).forEach(function(tk){
-          var L=e.tk[tk],em=L.EM,sp=L.MP,c=cm[tk];delete L.EM;
-          if(sp==null)return;
-          res[tk]={em:em==null?0:em,levels:L,round:c.round,dec:c.dec,name:c.name,sp:sp,iv:em?em/(sp*Math.sqrt(dte/365))*100:0,dte:dte};
+          var t=e.tk[tk],sp=t.sp!=null?t.sp:t.lv.MP,c=cm[tk];if(sp==null)return;
+          var iv=t.iv;if(iv==null){iv=t.em?t.em/(sp*Math.sqrt(dte/365))*100:0;estIV=true;}
+          if(t.lv.MP==null)t.lv.MP=sp;
+          res[tk]={em:t.em!=null?t.em:emCalc(sp,iv,dte),levels:t.lv,round:c.round,dec:c.dec,name:c.name,sp:sp,iv:iv,dte:dte};
         });
         if(!Object.keys(res).length)return;
         var d0=e.date?new Date(e.date+'T12:00:00'):(assumed=true,wk[DAYS.indexOf(e.day)]),m=new Date(d0);m.setDate(d0.getDate()-((d0.getDay()+6)%7));var fr=new Date(m);fr.setDate(m.getDate()+4);
@@ -2049,8 +2069,14 @@ function importLevelsCSV(file){
         n++;
       });
       if(!n)throw 0;
+      var fut=Object.keys(grp).filter(function(k){return grp[k].group==='futures'&&weekData[k];}).map(function(k){return grp[k].day;}).sort(function(a,b){return DAYS.indexOf(a)-DAYS.indexOf(b);});
+      if(fut.length)selectDay(fut[fut.length-1]);
+      Object.keys(grp).forEach(function(sk){
+        var wd=weekData[sk];if(!wd||(grp[sk].group==='futures'&&grp[sk].day!==curDay))return;
+        Object.keys(wd.results).forEach(function(tk){var d=wd.results[tk],a=document.getElementById('sp-'+tk),b=document.getElementById('iv-'+tk);if(a&&b){a.value=d.sp;b.value=+Number(d.iv).toFixed(2);updateEM(tk);}});
+      });
       buildDayStrip();renderLevels();
-      toast('Imported levels for '+n+' day'+(n>1?'s':'')+(assumed?'. No dates in the file, so this week\'s dates were used.':'.'));
+      toast('Imported '+n+' day'+(n>1?'s':'')+'. Settlement and IV are back in the Calculate tab.'+(estIV?' This older file has no IV column, so IV was estimated from EM.':'')+(assumed?' No dates found, so this week was used.':''));
     }catch(x){toast('No levels found. Use a CSV exported from the Levels tab.');}
   };
   rd.readAsText(file);
@@ -2073,6 +2099,97 @@ window.addEventListener('load',function(){
     if(h>23||m>59){this.value='';if(typeof toast==='function')toast('Time must be between 00:00 and 23:59');return;}
     this.value=('0'+h).slice(-2)+':'+('0'+m).slice(-2);
   });
+});
+
+// ══ EMAIL LOGIN + CLOUD SYNC (Supabase) ════════════════════════════
+// Paste your Supabase Project URL and anon public key below to turn on email login and cross-device sync.
+var SG_CLOUD={url:'',key:''};
+var SG_SYNC=['sg-lab2','sg-lvh','sg-sessions','sg-accent'],cloudT=null,cloudApply=false;
+function cloudOn(){return !!(SG_CLOUD.url&&SG_CLOUD.key);}
+function cloudSession(){try{return JSON.parse(localStorage.getItem('sg-auth')||'null');}catch(e){return null;}}
+function cloudName(){var s=cloudSession();return s&&s.user&&s.user.email?s.user.email.split('@')[0]:null;}
+function cloudStat(m){var u=document.getElementById('upill');if(u)u.title=m;}
+function cloudReq(path,o,tok){
+  o=o||{};var h={apikey:SG_CLOUD.key,'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;Object.assign(h,o.headers||{});
+  return fetch(SG_CLOUD.url.replace(/\/$/,'')+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined,keepalive:!!o.keepalive}).then(function(r){
+    return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}
+      if(!r.ok)throw new Error((j&&(j.msg||j.error_description||j.message||j.error))||('Error '+r.status));return j;});});
+}
+function cloudStore(j){var s={access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000,user:j.user||(cloudSession()||{}).user};localStorage.setItem('sg-auth',JSON.stringify(s));return s;}
+function cloudToken(){
+  var s=cloudSession();if(!s)return Promise.reject(new Error('Not signed in'));
+  if(Date.now()<s.exp)return Promise.resolve(s.access);
+  return cloudReq('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:s.refresh}}).then(function(j){return cloudStore(j).access;});
+}
+function cloudSnap(){return {trades:labT,levelHistory:labH,sessions:savedSessions,accent:localStorage.getItem('sg-accent')||''};}
+function cloudSend(now){
+  return cloudToken().then(function(tk){var s=cloudSession();
+    return cloudReq('/rest/v1/user_data?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:s.user.id,data:cloudSnap(),updated_at:new Date().toISOString()},keepalive:!!now},tk);
+  }).then(function(){localStorage.removeItem('sg-dirty');cloudStat('Saved to your account');},function(e){localStorage.setItem('sg-dirty','1');cloudStat('Not synced yet: '+e.message);throw e;});
+}
+function cloudPush(now){
+  if(!cloudOn()||!cloudSession()||cloudApply)return;
+  clearTimeout(cloudT);
+  var go=function(){cloudT=null;cloudSend(now).catch(function(){});};
+  if(now)go();else cloudT=setTimeout(go,1500);
+}
+function cloudPull(){
+  cloudToken().then(function(tk){var s=cloudSession();return cloudReq('/rest/v1/user_data?select=data&user_id=eq.'+s.user.id,{},tk);}).then(function(rows){
+    var s=cloudSession(),same=localStorage.getItem('sg-uid')===s.user.id,dirty=localStorage.getItem('sg-dirty')==='1',c=rows&&rows[0]&&rows[0].data;
+    cloudApply=true;
+    if(c&&!(same&&dirty)){
+      if(same){labT=c.trades||[];labH=c.levelHistory||{};savedSessions=c.sessions||{};}
+      else{var ids={};labT.forEach(function(t){ids[t.id]=1;});(c.trades||[]).forEach(function(t){if(!ids[t.id])labT.push(t);});labH=Object.assign({},c.levelHistory||{},labH);savedSessions=Object.assign({},c.sessions||{},savedSessions);}
+      if(c.accent&&typeof setAccent==='function')setAccent(c.accent);
+    }
+    localStorage.setItem('sg-lab2',JSON.stringify(labT));localStorage.setItem('sg-lvh',JSON.stringify(labH));localStorage.setItem('sg-sessions',JSON.stringify(savedSessions));localStorage.setItem('sg-uid',s.user.id);
+    cloudApply=false;
+    renderSessionChips();renderLab();if(document.getElementById('levels-container'))renderLevels();
+    if(!c||!same||dirty)cloudPush(true);else cloudStat('Synced');
+  }).catch(function(e){cloudApply=false;if(/jwt|expired|invalid|not signed|refresh/i.test(e.message)){localStorage.removeItem('sg-auth');showPage('pg-login');}else cloudStat('Offline: using data on this device');});
+}
+function cloudEnter(){
+  document.getElementById('upill').textContent=cloudName();
+  showPage('pg-app');buildDayStrip();selectDay(autoDay());renderSessionChips();cloudPull();
+}
+function cloudLogout(){
+  if(!cloudOn()||!cloudSession())return;
+  var clear=function(){['sg-auth','sg-uid','sg-dirty'].concat(SG_SYNC).forEach(function(k){localStorage.removeItem(k);});labT=[];labH={};savedSessions={};};
+  clearTimeout(cloudT);
+  cloudSend(false).then(clear,function(){localStorage.removeItem('sg-auth');});
+}
+function cloudAuth(up){
+  var em=labEl('cl-email').value.trim(),pw=labEl('cl-pass').value,err=labEl('cl-err');err.textContent='';
+  if(!/^\S+@\S+\.\S+$/.test(em)){err.textContent='Enter a valid email address.';return;}
+  if(pw.length<8){err.textContent='Password must be at least 8 characters.';return;}
+  cloudReq(up?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{method:'POST',body:{email:em,password:pw}}).then(function(j){
+    if(!j||!j.access_token){err.textContent='Account created. Check your email to confirm it, then sign in.';return;}
+    cloudStore(j);cloudEnter();
+  }).catch(function(e){err.textContent=e.message;});
+}
+function cloudRecovery(){
+  var q=new URLSearchParams(location.hash.slice(1));if(q.get('type')!=='recovery'||!q.get('access_token'))return;
+  var pw=prompt('Choose a new password (at least 8 characters)');history.replaceState(null,'',location.pathname);
+  if(pw&&pw.length>=8)cloudReq('/auth/v1/user',{method:'PUT',body:{password:pw}},q.get('access_token')).then(function(){toast('Password updated. Sign in with your new password.');}).catch(function(e){toast(e.message);});
+}
+(function(){
+  var si=Storage.prototype.setItem,ri=Storage.prototype.removeItem;
+  Storage.prototype.setItem=function(k){si.apply(this,arguments);if(this===localStorage&&SG_SYNC.indexOf(k)>=0)cloudPush();};
+  Storage.prototype.removeItem=function(k){ri.apply(this,arguments);if(this===localStorage&&SG_SYNC.indexOf(k)>=0)cloudPush();};
+})();
+document.addEventListener('visibilitychange',function(){if(document.hidden&&cloudT){clearTimeout(cloudT);cloudT=null;cloudPush(true);}});
+window.addEventListener('load',function(){
+  if(!cloudOn())return;
+  labEl('login-name-box').style.display='none';labEl('cloud-auth').style.display='';
+  document.querySelector('#pg-login .lcard-sub').textContent='Sign in with your email to sync your data on every device';
+  labEl('cl-in').addEventListener('click',function(){cloudAuth(false);});
+  labEl('cl-up').addEventListener('click',function(e){e.preventDefault();cloudAuth(true);});
+  labEl('cl-pass').addEventListener('keydown',function(e){if(e.key==='Enter')cloudAuth(false);});
+  labEl('cl-fp').addEventListener('click',function(e){e.preventDefault();var em=labEl('cl-email').value.trim(),err=labEl('cl-err');
+    if(!/^\S+@\S+\.\S+$/.test(em)){err.textContent='Type your email above first.';return;}
+    cloudReq('/auth/v1/recover',{method:'POST',body:{email:em}}).then(function(){err.textContent='If that account exists, a reset link is on its way.';}).catch(function(x){err.textContent=x.message;});});
+  cloudRecovery();
+  if(cloudSession())setTimeout(cloudPull,3500);
 });
 
 // ══ ACCENT PALETTE ═════════════════════════════════════════════════
@@ -2128,7 +2245,7 @@ window.addEventListener('load',function(){
   setupArrowNav();
 
   setTimeout(function(){
-    var saved=localStorage.getItem('sg-name');
+    var saved=SG_CLOUD.url?cloudName():localStorage.getItem('sg-name');
     if(saved){
       document.getElementById('inp-name').value=saved;
       document.getElementById('inp-rem').checked=true;
@@ -2167,7 +2284,7 @@ window.addEventListener('load',function(){
   document.getElementById('levels-container').addEventListener('click',function(e){var cell=e.target.closest('.copyable');if(!cell)return;e.stopPropagation();var txt=cell.textContent.trim();if(!txt||txt==='—')return;function fallbackCopy(value){var ta=document.createElement('textarea');ta.value=value;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy');}catch(err){}document.body.removeChild(ta);if(ok)toast('Copied: '+value);else toast('Copy failed — select and copy manually');}if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(function(){toast('Copied: '+txt);}).catch(function(){fallbackCopy(txt);});}else{fallbackCopy(txt);}});
   document.getElementById('btn-theme').addEventListener('click',function(){setTheme(document.body.dataset.theme==='dark'?'light':'dark');});
   document.getElementById('btn-logout').addEventListener('click',function(){
-    localStorage.removeItem('sg-name');weekData={};
+    localStorage.removeItem('sg-name');weekData={};cloudLogout();
     document.getElementById('inp-name').value='';document.getElementById('inp-rem').checked=false;
     showPage('pg-welcome');
     var p=document.querySelector('.wl-prog');p.style.animation='none';void p.offsetWidth;p.style.animation='prog 3s ease forwards';
