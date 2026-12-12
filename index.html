@@ -377,6 +377,9 @@ body[data-accent]:not([data-accent="blue"]):not([data-theme="light"]) #pg-app{ba
 #lab-open::after,#lab-open::before{content:none!important}
 #lab-open{appearance:none}
 .lab-e{background:none;border:none;color:var(--tx3);cursor:pointer;font-size:14px}.lab-e:hover{color:var(--ac2)}
+.lab-sh{cursor:pointer;user-select:none}.lab-sh:hover{color:var(--ac2)}
+.ds-off{opacity:.3;filter:grayscale(1);cursor:not-allowed}
+.sess-nav{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.sess-nav button{cursor:pointer;padding:6px 12px}.sess-nav button:disabled{opacity:.3;cursor:default}.sess-cnt{font-size:11px;color:var(--tx3);margin-left:4px}
 </style>
 </head>
 <body data-theme="dark">
@@ -486,11 +489,6 @@ body[data-accent]:not([data-accent="blue"]):not([data-theme="light"]) #pg-app{ba
                   <td><div class="inp-wrap"><input type="number" class="ni" id="iv-GC" step="0.01" placeholder="11.27" data-ticker="GC"><span class="inp-sfx">%</span></div></td>
                   <td class="emc" id="em-GC">—</td></tr>
                 <tr class="err-row" id="err-row-GC"><td colspan="4" id="err-GC"></td></tr>
-                <tr><td><div class="tk">CL</div><div class="tks">Crude Oil</div><a class="src-btn" href="https://www.cmegroup.com/markets/energy/crude-oil/light-sweet-crude.settlements.html" target="_blank">CME</a><a class="src-btn" href="https://www.barchart.com/futures/quotes/CL*0/volatility-greeks?futuresOptionsView=merged" target="_blank">IV</a></td>
-                  <td><div class="inp-wrap"><span class="inp-pfx">$</span><input type="number" class="ni" id="sp-CL" step="0.01" placeholder="0.00" data-ticker="CL"></div></td>
-                  <td><div class="inp-wrap"><input type="number" class="ni" id="iv-CL" step="0.01" placeholder="11.27" data-ticker="CL"><span class="inp-sfx">%</span></div></td>
-                  <td class="emc" id="em-CL">—</td></tr>
-                <tr class="err-row" id="err-row-CL"><td colspan="4" id="err-CL"></td></tr>
                 <tr><td><div class="tk">YM</div><div class="tks">Dow Jones</div><a class="src-btn" href="https://www.cmegroup.com/markets/equities/dow-jones/e-mini-dow.settlements.html" target="_blank">CME</a><a class="src-btn" href="https://www.barchart.com/futures/quotes/YMM26/volatility-greeks/jun-26?futuresOptionsView=merged" target="_blank">IV</a></td>
                   <td><div class="inp-wrap"><span class="inp-pfx">$</span><input type="number" class="ni" id="sp-YM" step="1" placeholder="0" data-ticker="YM"></div></td>
                   <td><div class="inp-wrap"><input type="number" class="ni" id="iv-YM" step="0.01" placeholder="11.27" data-ticker="YM"><span class="inp-sfx">%</span></div></td>
@@ -519,14 +517,16 @@ body[data-accent]:not([data-accent="blue"]):not([data-theme="light"]) #pg-app{ba
             <table class="itbl">
               <thead><tr><th style="text-align:left;width:92px">Ticker</th><th>Settlement ($)</th><th>IV (%)</th><th style="width:62px">EM</th></tr></thead>
               <tbody>
-                <tr><td><div class="tk">NVDA</div><div class="tks">NVIDIA</div><a class="src-btn" href="https://optioncharts.io/options/NVDA" target="_blank">IV chart</a></td><td><div class="inp-wrap"><span class="inp-pfx">$</span><input type="number" class="ni" id="sp-NVDA" step="0.01" placeholder="0.00" data-ticker="NVDA"></div></td><td><div class="inp-wrap"><input type="number" class="ni" id="iv-NVDA" step="0.01" placeholder="11.27" data-ticker="NVDA"><span class="inp-sfx">%</span></div></td><td class="emc" id="em-NVDA">—</td></tr>
-                <tr><td><div class="tk">MSFT</div><div class="tks">Microsoft</div><a class="src-btn" href="https://optioncharts.io/options/MSFT" target="_blank">IV chart</a></td><td><div class="inp-wrap"><span class="inp-pfx">$</span><input type="number" class="ni" id="sp-MSFT" step="0.01" placeholder="0.00" data-ticker="MSFT"></div></td><td><div class="inp-wrap"><input type="number" class="ni" id="iv-MSFT" step="0.01" placeholder="11.27" data-ticker="MSFT"><span class="inp-sfx">%</span></div></td><td class="emc" id="em-MSFT">—</td></tr>
                 <tr><td><div class="tk">AAPL</div><div class="tks">Apple</div><a class="src-btn" href="https://optioncharts.io/options/AAPL" target="_blank">IV chart</a></td><td><div class="inp-wrap"><span class="inp-pfx">$</span><input type="number" class="ni" id="sp-AAPL" step="0.01" placeholder="0.00" data-ticker="AAPL"></div></td><td><div class="inp-wrap"><input type="number" class="ni" id="iv-AAPL" step="0.01" placeholder="11.27" data-ticker="AAPL"><span class="inp-sfx">%</span></div></td><td class="emc" id="em-AAPL">—</td></tr>
-                <tr><td><div class="tk">AMZN</div><div class="tks">Amazon</div><a class="src-btn" href="https://optioncharts.io/options/AMZN" target="_blank">IV chart</a></td><td><div class="inp-wrap"><span class="inp-pfx">$</span><input type="number" class="ni" id="sp-AMZN" step="0.01" placeholder="0.00" data-ticker="AMZN"></div></td><td><div class="inp-wrap"><input type="number" class="ni" id="iv-AMZN" step="0.01" placeholder="11.27" data-ticker="AMZN"><span class="inp-sfx">%</span></div></td><td class="emc" id="em-AMZN">—</td></tr>
-                <tr><td><div class="tk">META</div><div class="tks">Meta</div><a class="src-btn" href="https://optioncharts.io/options/META" target="_blank">IV chart</a></td><td><div class="inp-wrap"><span class="inp-pfx">$</span><input type="number" class="ni" id="sp-META" step="0.01" placeholder="0.00" data-ticker="META"></div></td><td><div class="inp-wrap"><input type="number" class="ni" id="iv-META" step="0.01" placeholder="11.27" data-ticker="META"><span class="inp-sfx">%</span></div></td><td class="emc" id="em-META">—</td></tr>
-                <tr><td><div class="tk">AVGO</div><div class="tks">Broadcom</div><a class="src-btn" href="https://optioncharts.io/options/AVGO" target="_blank">IV chart</a></td><td><div class="inp-wrap"><span class="inp-pfx">$</span><input type="number" class="ni" id="sp-AVGO" step="0.01" placeholder="0.00" data-ticker="AVGO"></div></td><td><div class="inp-wrap"><input type="number" class="ni" id="iv-AVGO" step="0.01" placeholder="11.27" data-ticker="AVGO"><span class="inp-sfx">%</span></div></td><td class="emc" id="em-AVGO">—</td></tr>
+                <tr><td><div class="tk">MSFT</div><div class="tks">Microsoft</div><a class="src-btn" href="https://optioncharts.io/options/MSFT" target="_blank">IV chart</a></td><td><div class="inp-wrap"><span class="inp-pfx">$</span><input type="number" class="ni" id="sp-MSFT" step="0.01" placeholder="0.00" data-ticker="MSFT"></div></td><td><div class="inp-wrap"><input type="number" class="ni" id="iv-MSFT" step="0.01" placeholder="11.27" data-ticker="MSFT"><span class="inp-sfx">%</span></div></td><td class="emc" id="em-MSFT">—</td></tr>
+                <tr><td><div class="tk">NVDA</div><div class="tks">NVIDIA</div><a class="src-btn" href="https://optioncharts.io/options/NVDA" target="_blank">IV chart</a></td><td><div class="inp-wrap"><span class="inp-pfx">$</span><input type="number" class="ni" id="sp-NVDA" step="0.01" placeholder="0.00" data-ticker="NVDA"></div></td><td><div class="inp-wrap"><input type="number" class="ni" id="iv-NVDA" step="0.01" placeholder="11.27" data-ticker="NVDA"><span class="inp-sfx">%</span></div></td><td class="emc" id="em-NVDA">—</td></tr>
                 <tr><td><div class="tk">GOOGL</div><div class="tks">Alphabet</div><a class="src-btn" href="https://optioncharts.io/options/GOOGL" target="_blank">IV chart</a></td><td><div class="inp-wrap"><span class="inp-pfx">$</span><input type="number" class="ni" id="sp-GOOGL" step="0.01" placeholder="0.00" data-ticker="GOOGL"></div></td><td><div class="inp-wrap"><input type="number" class="ni" id="iv-GOOGL" step="0.01" placeholder="11.27" data-ticker="GOOGL"><span class="inp-sfx">%</span></div></td><td class="emc" id="em-GOOGL">—</td></tr>
+                <tr><td><div class="tk">GOOG</div><div class="tks">Alphabet C</div><a class="src-btn" href="https://optioncharts.io/options/GOOG" target="_blank">IV chart</a></td><td><div class="inp-wrap"><span class="inp-pfx">$</span><input type="number" class="ni" id="sp-GOOG" step="0.01" placeholder="0.00" data-ticker="GOOG"></div></td><td><div class="inp-wrap"><input type="number" class="ni" id="iv-GOOG" step="0.01" placeholder="11.27" data-ticker="GOOG"><span class="inp-sfx">%</span></div></td><td class="emc" id="em-GOOG">—</td></tr>
+                <tr><td><div class="tk">AMZN</div><div class="tks">Amazon</div><a class="src-btn" href="https://optioncharts.io/options/AMZN" target="_blank">IV chart</a></td><td><div class="inp-wrap"><span class="inp-pfx">$</span><input type="number" class="ni" id="sp-AMZN" step="0.01" placeholder="0.00" data-ticker="AMZN"></div></td><td><div class="inp-wrap"><input type="number" class="ni" id="iv-AMZN" step="0.01" placeholder="11.27" data-ticker="AMZN"><span class="inp-sfx">%</span></div></td><td class="emc" id="em-AMZN">—</td></tr>
+                <tr><td><div class="tk">SPCX</div><div class="tks">SpaceX</div><a class="src-btn" href="https://optioncharts.io/options/SPCX" target="_blank">IV chart</a></td><td><div class="inp-wrap"><span class="inp-pfx">$</span><input type="number" class="ni" id="sp-SPCX" step="0.01" placeholder="0.00" data-ticker="SPCX"></div></td><td><div class="inp-wrap"><input type="number" class="ni" id="iv-SPCX" step="0.01" placeholder="11.27" data-ticker="SPCX"><span class="inp-sfx">%</span></div></td><td class="emc" id="em-SPCX">—</td></tr>
+                <tr><td><div class="tk">META</div><div class="tks">Meta</div><a class="src-btn" href="https://optioncharts.io/options/META" target="_blank">IV chart</a></td><td><div class="inp-wrap"><span class="inp-pfx">$</span><input type="number" class="ni" id="sp-META" step="0.01" placeholder="0.00" data-ticker="META"></div></td><td><div class="inp-wrap"><input type="number" class="ni" id="iv-META" step="0.01" placeholder="11.27" data-ticker="META"><span class="inp-sfx">%</span></div></td><td class="emc" id="em-META">—</td></tr>
                 <tr><td><div class="tk">TSLA</div><div class="tks">Tesla</div><a class="src-btn" href="https://optioncharts.io/options/TSLA" target="_blank">IV chart</a></td><td><div class="inp-wrap"><span class="inp-pfx">$</span><input type="number" class="ni" id="sp-TSLA" step="0.01" placeholder="0.00" data-ticker="TSLA"></div></td><td><div class="inp-wrap"><input type="number" class="ni" id="iv-TSLA" step="0.01" placeholder="11.27" data-ticker="TSLA"><span class="inp-sfx">%</span></div></td><td class="emc" id="em-TSLA">—</td></tr>
+                <tr><td><div class="tk">AVGO</div><div class="tks">Broadcom</div><a class="src-btn" href="https://optioncharts.io/options/AVGO" target="_blank">IV chart</a></td><td><div class="inp-wrap"><span class="inp-pfx">$</span><input type="number" class="ni" id="sp-AVGO" step="0.01" placeholder="0.00" data-ticker="AVGO"></div></td><td><div class="inp-wrap"><input type="number" class="ni" id="iv-AVGO" step="0.01" placeholder="11.27" data-ticker="AVGO"><span class="inp-sfx">%</span></div></td><td class="emc" id="em-AVGO">—</td></tr>
               </tbody>
             </table>
             <button class="cbtn" id="btn-calc-stocks">Calculate Stocks Levels</button>
@@ -625,7 +625,7 @@ body[data-accent]:not([data-accent="blue"]):not([data-theme="light"]) #pg-app{ba
 <div class="lf"><label>Time (SGT, 24h)</label><input type="text" id="lf-time" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off"></div>
 <div class="lf"><label>Session</label><select id="lf-ss"><option>Asia</option><option>London</option><option selected>New York</option></select></div>
 <div class="lf"><label>Strategy</label><select id="lf-st"><option value="VM">VM</option><option value="OBM">OBM</option></select></div>
-<div class="lf"><label>Ticker</label><select id="lf-tk"><option>NQ</option><option>ES</option><option>RTY</option><option>GC</option><option>CL</option><option>YM</option></select></div>
+<div class="lf"><label>Ticker</label><select id="lf-tk"><option>NQ</option><option>ES</option><option>RTY</option><option>GC</option><option>YM</option></select></div>
 <div class="lf"><label>Type</label><select id="lf-ty"><option>Buy</option><option>Sell</option></select></div>
 <div class="lf"><label>R:R target (1 : x)</label><input type="number" id="lf-rr" step="0.01" min="0" placeholder="e.g. 2.5"></div>
 <div class="lf"><label>Risk ($)</label><input type="number" id="lf-risk" step="0.01" min="0" placeholder="e.g. 500"></div>
@@ -657,7 +657,7 @@ body[data-accent]:not([data-accent="blue"]):not([data-theme="light"]) #pg-app{ba
           <div class="lsec on" id="ls-overview"><div class="prose"><h2>What is &Sigma;Grid?</h2><p class="lead">A volatility-anchored level system that derives statistically meaningful price zones from the options market — before the trading day begins.</p><div class="stats"><div class="stat"><div class="stat-n">68%</div><div class="stat-l">&plusmn;1&sigma; probability</div></div><div class="stat"><div class="stat-n">1&sigma;</div><div class="stat-l">H/L-Final boundary</div></div><div class="stat"><div class="stat-n">21+</div><div class="stat-l">instruments</div></div><div class="stat"><div class="stat-n">5</div><div class="stat-l">DTE configs</div></div></div><h3>The core idea</h3><p>The options market prices in an expected range for every instrument at every expiry. That range is embedded in <strong>implied volatility</strong>. &Sigma;Grid extracts it and maps it to specific, tradeable price zones on your chart before the session begins.</p><div class="co info"><p><strong>Key insight:</strong> Market makers who sell weekly options delta-hedge at the expected move boundaries. When price approaches those boundaries, hedging activity concentrates — creating predictable zones of absorption and reaction.</p></div></div></div>
           <div class="lsec" id="ls-bs"><div class="prose"><h2>Black-Scholes &amp; Expected Move</h2><p class="lead">Where the expected move formula comes from — and why it works.</p><h3>The model</h3><p>Fischer Black, Myron Scholes, and Robert Merton published the first rigorous framework for pricing European-style options in 1973. Running the model in reverse: given the market price of an option, you solve for <strong>implied volatility</strong> — the market's forward-looking consensus on uncertainty.</p><h3>The expected move formula</h3><div class="fbox"><div class="fm">EM = S &times; &sigma;<sub>IV</sub> &times; &radic;( DTE / 365 )</div><div class="fr"><span class="fs">S</span><span class="fd">Settlement Price — previous session's official closing price</span></div><div class="fr"><span class="fs">&sigma;<sub>IV</sub></span><span class="fd">Implied Volatility — annualised, from at-the-money options</span></div><div class="fr"><span class="fs">DTE</span><span class="fd">Days to Expiration — calendar days to the weekly options expiry</span></div><div class="fr"><span class="fs">&radic;(t)</span><span class="fd">Time-scaling factor — converts annualised IV to the DTE window via Brownian motion</span></div></div><p>The EM represents a <strong>&plusmn;1 standard deviation range</strong> around settlement. Price closes within this range approximately <strong>68.2% of the time</strong>.</p></div></div>
           <div class="lsec" id="ls-iv"><div class="prose"><h2>Implied Volatility in Practice</h2><p class="lead">How to read, interpret, and source IV for &Sigma;Grid inputs.</p><h3>Where to source data</h3><p>For futures, use <strong>CME Group</strong> for settlement price and <strong>Barchart</strong> for ATM IV. Each ticker row in the Calculate tab has direct links. For stocks and ETFs, use <strong>optioncharts.io</strong> for IV and the auto-fill button fetches the latest close price from Yahoo Finance.</p><div class="co info"><p><strong>Note:</strong> &Sigma;Grid cannot auto-fetch data from CME/Barchart due to browser security restrictions (CORS). The links open the correct pages for quick manual entry.</p></div></div></div>
-          <div class="lsec" id="ls-density"><div class="prose"><h2>Level Density</h2><p class="lead">Why different instruments use different numbers of levels.</p><div class="dg"><div class="dc"><div class="dc-h">Dense ladder</div><div class="dc-sub">NQ &middot; ES &middot; RTY</div><div class="dc-lv">MP<br>H1/L1<br>H2/L2<br>H3/L3<br>H4/L4<br>H-Final/L-Final</div></div><div class="dc"><div class="dc-h">Light ladder</div><div class="dc-sub">GC &middot; CL</div><div class="dc-lv">MP<br>H1/L1<br>H-Final/L-Final</div></div><div class="dc"><div class="dc-h">Minimal</div><div class="dc-sub">YM</div><div class="dc-lv">MP<br>H-Final/L-Final</div></div></div><p>The EM formula is identical for every instrument. What differs is how the range is subdivided — based on intraday behavioural profile. <strong>RTY uses the same dense ladder as NQ and ES</strong>; the only difference is rounding (1 decimal place).</p><p>The multipliers also change by day: Monday uses all subdivisions; by Friday only MP and the full extremes remain.</p></div></div>
+          <div class="lsec" id="ls-density"><div class="prose"><h2>Level Density</h2><p class="lead">Why different instruments use different numbers of levels.</p><div class="dg"><div class="dc"><div class="dc-h">Dense ladder</div><div class="dc-sub">NQ &middot; ES &middot; RTY</div><div class="dc-lv">MP<br>H1/L1<br>H2/L2<br>H3/L3<br>H4/L4<br>H-Final/L-Final</div></div><div class="dc"><div class="dc-h">Light ladder</div><div class="dc-sub">GC</div><div class="dc-lv">MP<br>H1/L1<br>H-Final/L-Final</div></div><div class="dc"><div class="dc-h">Minimal</div><div class="dc-sub">YM</div><div class="dc-lv">MP<br>H-Final/L-Final</div></div></div><p>The EM formula is identical for every instrument. What differs is how the range is subdivided — based on intraday behavioural profile. <strong>RTY uses the same dense ladder as NQ and ES</strong>; the only difference is rounding (1 decimal place).</p><p>The multipliers also change by day: Monday uses all subdivisions; by Friday only MP and the full extremes remain.</p></div></div>
           <div class="lsec" id="ls-dte"><div class="prose"><h2>DTE &amp; Time Decay</h2><ul style="margin-top:12px"><li><strong>Monday — DTE 7:</strong> Full ladder. H1=0.4&times;EM, H2=0.6, H3=0.775, H4=0.9, H-Final=1.0</li><li><strong>Tuesday — DTE 4:</strong> H1=0.6, H2=0.775, H3=0.9, H-Final=1.0</li><li><strong>Wednesday — DTE 3:</strong> H1=0.775, H2=0.9, H-Final=1.0</li><li><strong>Thursday — DTE 2:</strong> H1=0.9, H-Final=1.0</li><li><strong>Friday — DTE 1:</strong> H-Final=1.0 only</li></ul><div class="co warn" style="margin-top:16px"><p>Options are priced against calendar time — the weekend is included in Monday's DTE 7 count. The multipliers decrease each day so levels converge toward the full expected move as expiry approaches.</p></div></div></div>
           <div class="lsec" id="ls-strategy"><div class="prose"><h2>Integrating &Sigma;Grid into Your Trading</h2><h3>Step 1 — Pre-market</h3><p>Before the New York open, collect settlement price and ATM IV. Use the CME and IV links in the Calculate tab. Enter data and calculate levels for the current day's DTE.</p><h3>Step 2 — Plot on TradingView</h3><p>Plot each applicable level as a horizontal line. Green for H levels, red for L levels, yellow for MP. Levels remain valid all week.</p><h3>Step 3 — Execute</h3><div class="co bull"><p><strong>Long:</strong> 5-min candle closes above a level &rarr; wait for retest &rarr; enter long &rarr; target next level up.</p></div><div class="co bear"><p><strong>Short:</strong> 5-min candle closes below a level &rarr; wait for retest &rarr; enter short &rarr; target next level down.</p></div></div></div>
           <div class="lsec" id="ls-risk"><div class="prose"><h2>Risk &amp; Limitations</h2><p>There is approximately a <strong>16% probability of exceeding H-Final</strong> and a 16% probability of breaching L-Final on any given day.</p><div class="co bear"><p><strong>Rule:</strong> On major macro event days (FOMC, CPI, NFP), reduce position size or wait for volatility to resolve before applying &Sigma;Grid setups.</p></div><p>&Sigma;Grid tells you <em>where</em> to trade. Risk management, position sizing, and discipline remain entirely your responsibility.</p></div></div>
@@ -709,22 +709,21 @@ var FCFG={
   ES:{round:.25,type:'ES',dec:2,name:'S&P 500'},
   RTY:{round:.1,type:'RTY',dec:1,name:'Russell 2000'},
   GC:{round:.1,type:'GC',dec:1,name:'Gold'},
-  CL:{round:.01,type:'CL',dec:2,name:'Crude Oil'},
   YM:{round:1,type:'YM',dec:0,name:'Dow Jones'}
 };
 var SSCFG={
   NVDA:{round:.01,dec:2,name:'NVIDIA'},MSFT:{round:.01,dec:2,name:'Microsoft'},
   AAPL:{round:.01,dec:2,name:'Apple'},AMZN:{round:.01,dec:2,name:'Amazon'},
   META:{round:.01,dec:2,name:'Meta'},AVGO:{round:.01,dec:2,name:'Broadcom'},
-  GOOGL:{round:.01,dec:2,name:'Alphabet'},TSLA:{round:.01,dec:2,name:'Tesla'}
+  GOOGL:{round:.01,dec:2,name:'Alphabet'},GOOG:{round:.01,dec:2,name:'Alphabet C'},SPCX:{round:.01,dec:2,name:'SpaceX'},TSLA:{round:.01,dec:2,name:'Tesla'}
 };
 var SECCFG={
   XLK:{round:.01,dec:2,name:'Tech ETF'},SMH:{round:.01,dec:2,name:'Semis ETF'},
   TLT:{round:.01,dec:2,name:'Bonds ETF'},XLV:{round:.01,dec:2,name:'Health ETF'},
   XLF:{round:.01,dec:2,name:'Finance ETF'},XLE:{round:.01,dec:2,name:'Energy ETF'}
 };
-var FORD=['NQ','ES','RTY','GC','CL','YM'];
-var SORD=['NVDA','MSFT','AAPL','AMZN','META','AVGO','GOOGL','TSLA'];
+var FORD=['NQ','ES','RTY','GC','YM'];
+var SORD=['AAPL','MSFT','NVDA','GOOGL','GOOG','AMZN','SPCX','META','TSLA','AVGO'];
 var SEORD=['XLK','SMH','TLT','XLV','XLF','XLE'];
 var DTE_MAP={MON:7,TUE:4,WED:3,THU:2,FRI:1};
 var DAYS=['MON','TUE','WED','THU','FRI'];
@@ -887,10 +886,14 @@ function buildDayStrip(){
       +'<div class="ds-date">'+fmtShort(dates[i])+'</div>'
       +'<div class="ds-dte">DTE '+DTE_MAP[day]+'</div>'
       +'<div class="ds-dot'+(hasDot?' show':'')+'"></div>';
-    div.addEventListener('click',function(){selectDay(this.dataset.day);});
+    div.addEventListener('click',function(){if(curTab!=='futures'&&this.dataset.day!=='MON')return;selectDay(this.dataset.day);});
     strip.appendChild(div);
   });
   if(curDay)document.querySelectorAll('.ds').forEach(function(b){b.classList.toggle('on',b.dataset.day===curDay);});
+  applyDayLock();
+}
+function applyDayLock(){
+  document.querySelectorAll('.ds').forEach(function(b){var off=curTab!=='futures'&&b.dataset.day!=='MON';b.classList.toggle('ds-off',off);b.title=off?'Stocks and sectors are calculated once a week (Monday). Daily levels are for Futures only.':'';});
 }
 
 function selectDay(day){
@@ -967,6 +970,7 @@ function setupArrowNav(){
 
 // ══ CALCULATE ════════════════════════════════════════════════════
 function calcGroup(group,cfgMap,orderArr,skKey,chartId,tkBtnsId,cemptyId,isStock){
+  sessBackToLive();
   if(!curDay){toast('Please select a day first');return;}
   var dte=DTE_MAP[curDay];
   var results={};var hasData=false,hasErrors=false;
@@ -1482,40 +1486,99 @@ function closePineModal(){
 
 // ══ SAVE SESSIONS ═════════════════════════════════════════════════
 function saveSession(group){
+  sessBackToLive();
   var dates=getWeekDates();
   var rkeys=Object.keys(weekData).filter(function(k){return weekData[k].group===group;});
   if(!rkeys.length){toast('Nothing to save for '+group);return;}
   var id='sess_'+Date.now();
   var label;
-  if(group==='futures'){label='Levels for '+fmtShort(new Date());}
+  if(group==='futures'){label='Levels for '+fmtRange(dates[0],dates[4])+' (Futures)';}
   else{label='Levels for '+fmtRange(dates[0],dates[4])+' ('+group.charAt(0).toUpperCase()+group.slice(1)+')';}
   var snap={};rkeys.forEach(function(k){snap[k]=weekData[k];});
   savedSessions[id]={id:id,label:label,group:group,data:snap,savedAt:new Date().toISOString()};
   localStorage.setItem('sg-sessions',JSON.stringify(savedSessions));
-  renderSessionChips();toast('Saved: '+label);
+  sessWeek=null;sessMonth='ALL';renderSessionChips();toast('Saved: '+label);
 }
 function loadSession(id){
-  var s=savedSessions[id];if(!s)return;
-  Object.keys(s.data).forEach(function(k){weekData[k]=s.data[k];});
-  renderLevels();buildDayStrip();toast('Loaded: '+s.label);goSub('levels');
+  var sn=savedSessions[id];if(!sn)return;
+  var w=sessWk(sn);sessStash();
+  weekData=Object.assign({},sn.data);sessView='saved';sessWeek=w?w.k:sessWeek;
+  renderLevels();buildDayStrip();renderSessionChips();toast('Loaded: '+sn.label);goSub('levels');
 }
 function deleteSession(id){
   delete savedSessions[id];
   localStorage.setItem('sg-sessions',JSON.stringify(savedSessions));
   renderSessionChips();
 }
+var sessMonth='ALL',sessWeek=null,sessView='live',sessLive=null,sessLiveKey=null;
+function sessIso(a){return a.getFullYear()+'-'+('0'+(a.getMonth()+1)).slice(-2)+'-'+('0'+a.getDate()).slice(-2);}
+function sessMon(iso){
+  var x=new Date(iso+'T12:00:00');if(!iso||isNaN(x))return null;
+  var m=new Date(x.getFullYear(),x.getMonth(),x.getDate()-((x.getDay()+6)%7));
+  return {k:sessIso(m),mon:m,fri:new Date(m.getFullYear(),m.getMonth(),m.getDate()+4)};
+}
+// the week a save belongs to comes from the dates stored INSIDE it, not from the day it was saved
+function sessDate(data){var ks=Object.keys(data||{}),d='',i;for(i=0;i<ks.length&&!d;i++)d=labIso((data[ks[i]]||{}).dateShort)||'';return d;}
+function sessWk(sn){return sessMon(sessDate(sn.data)||labIso(sn.label)||(sn.savedAt||'').slice(0,10));}
+function sessMerge(k){
+  var o={};
+  Object.keys(savedSessions).map(function(id){return savedSessions[id];}).filter(function(sn){var w=sessWk(sn);return w&&w.k===k;})
+    .sort(function(a,b){return (a.savedAt||'')<(b.savedAt||'')?-1:1;}).forEach(function(sn){Object.keys(sn.data||{}).forEach(function(x){o[x]=sn.data[x];});});
+  return o;
+}
+function sessStash(){if(sessView==='live'&&Object.keys(weekData).length){sessLive=weekData;var w=sessMon(sessDate(weekData));sessLiveKey=w?w.k:null;}}
+function sessBackToLive(){
+  if(sessView!=='saved')return;
+  weekData=sessLive||{};sessLive=null;sessLiveKey=null;sessView='live';sessWeek=null;renderSessionChips();
+}
+function sessCur(){if(sessView==='saved')return sessWeek;var w=sessMon(sessDate(weekData));return w?w.k:sessWeek;}
+function sessGo(k){
+  if(!k||k===sessCur())return;
+  sessStash();
+  if(sessLive&&k===sessLiveKey){weekData=sessLive;sessLive=null;sessLiveKey=null;sessView='live';sessWeek=null;}
+  else{weekData=sessMerge(k);sessView='saved';sessWeek=k;}
+  renderLevels();buildDayStrip();renderSessionChips();
+}
+function sessAutoLoad(){
+  if(Object.keys(weekData).length||!Object.keys(savedSessions).length)return;
+  var ks=Object.keys(savedSessions).map(function(id){var w=sessWk(savedSessions[id]);return w&&w.k;}).filter(Boolean).sort();
+  if(ks.length){weekData=sessMerge(ks[ks.length-1]);sessView='saved';sessWeek=ks[ks.length-1];buildDayStrip();renderSessionChips();}
+}
 function renderSessionChips(){
-  var bar=document.getElementById('sessions-bar'),chips=document.getElementById('session-chips');
-  var keys=Object.keys(savedSessions);
-  if(!keys.length){bar.style.display='none';return;}
-  bar.style.display='flex';chips.innerHTML='';
-  keys.forEach(function(id){
-    var s=savedSessions[id];
-    var chip=document.createElement('div');chip.className='session-chip';
-    chip.innerHTML=s.label+'<span class="del" onclick="event.stopPropagation();deleteSession(\''+id+'\')">×</span>';
+  var bar=document.getElementById('sessions-bar'),chips=document.getElementById('session-chips'),keys=Object.keys(savedSessions);
+  var lw=sessView==='live'?sessMon(sessDate(weekData)):null;
+  if(!keys.length&&!lw){bar.style.display='none';return;}
+  bar.style.display='flex';
+  var weeks={},p2=function(n){return ('0'+n).slice(-2);};
+  keys.forEach(function(id){var w=sessWk(savedSessions[id])||{k:'0000',mon:null,fri:null};(weeks[w.k]=weeks[w.k]||{w:w,ids:[]}).ids.push(id);});
+  if(lw&&!weeks[lw.k])weeks[lw.k]={w:lw,ids:[]};
+  var all=Object.keys(weeks).sort().reverse(),months={},cur=sessCur();
+  all.forEach(function(k){var w=weeks[k].w;if(!w.mon)return;[w.mon,w.fri].forEach(function(d){months[d.getFullYear()+'-'+p2(d.getMonth()+1)]=d;});});
+  var mk=Object.keys(months).sort().reverse();if(sessMonth!=='ALL'&&mk.indexOf(sessMonth)<0)sessMonth='ALL';
+  var inM=function(k){var w=weeks[k].w;return sessMonth==='ALL'||!w.mon||[w.mon,w.fri].some(function(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)===sessMonth;});};
+  var list=all.filter(function(k){return inM(k)||k===cur;});
+  var sel=list.indexOf(cur)>=0?cur:list[0],ix=list.indexOf(sel);
+  var wl=function(k){var w=weeks[k].w;return (w.mon?p2(w.mon.getDate())+'/'+p2(w.mon.getMonth()+1)+' – '+p2(w.fri.getDate())+'/'+p2(w.fri.getMonth()+1)+' ('+w.fri.getFullYear()+')':'Undated')+(lw&&k===lw.k?' · current':'');};
+  chips.innerHTML='<div class="sess-nav"><select class="lab-sel" id="sess-month"><option value="ALL">All months</option>'+mk.map(function(m){return '<option value="'+m+'"'+(m===sessMonth?' selected':'')+'>'+months[m].toLocaleString('en-US',{month:'long',year:'numeric'})+'</option>';}).join('')+'</select>'+
+    '<button class="lab-sel" id="sess-prev" title="Older week"'+(ix>=list.length-1?' disabled':'')+'>‹</button>'+
+    '<select class="lab-sel" id="sess-week">'+list.map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+wl(k)+'</option>';}).join('')+'</select>'+
+    '<button class="lab-sel" id="sess-next" title="Newer week"'+(ix<=0?' disabled':'')+'>›</button>'+
+    '<span class="sess-cnt">Showing this week’s levels below · '+weeks[sel].ids.length+' saved</span></div>';
+  var q=function(i){return chips.querySelector(i);};
+  q('#sess-month').onchange=function(){sessMonth=this.value;var L=all.filter(inM);if(L.length)sessGo(L[0]);renderSessionChips();};
+  q('#sess-week').onchange=function(){sessGo(this.value);};
+  q('#sess-prev').onclick=function(){sessGo(list[ix+1]);};
+  q('#sess-next').onclick=function(){sessGo(list[ix-1]);};
+  var DN={MON:'Mon',TUE:'Tue',WED:'Wed',THU:'Thu',FRI:'Fri'};
+  weeks[sel].ids.sort(function(a,b){return (savedSessions[b].savedAt||'')<(savedSessions[a].savedAt||'')?-1:1;}).forEach(function(id){
+    var sn=savedSessions[id],t=sn.savedAt?new Date(sn.savedAt):null,chip=document.createElement('div');chip.className='session-chip';chip.title=sn.label;
+    var days=Object.keys(sn.data||{}).filter(function(x){return x.indexOf('fk-')===0;}).map(function(x){return x.slice(3);}).sort(function(a,b){return DAYS.indexOf(a)-DAYS.indexOf(b);}).map(function(x){return DN[x]||x;}).join(' ');
+    var what=(sn.group==='futures'?'Futures'+(days?' · '+days:''):(sn.group||'').charAt(0).toUpperCase()+(sn.group||'').slice(1));
+    chip.innerHTML=what+(t&&!isNaN(t)?' <span class="sess-cnt">· saved '+t.getDate()+' '+t.toLocaleString('en-US',{month:'short'})+' '+p2(t.getHours())+':'+p2(t.getMinutes())+'</span>':'')+'<span class="del" onclick="event.stopPropagation();deleteSession(\''+id+'\')">×</span>';
     chip.addEventListener('click',function(){loadSession(id);});
     chips.appendChild(chip);
   });
+  if(!weeks[sel].ids.length){var n=document.createElement('div');n.className='sess-cnt';n.textContent='This week has not been saved yet. Use Save session in the Calculate tab.';chips.appendChild(n);}
 }
 
 // ══ AUTO-FETCH SETTLEMENT PRICE ═══════════════════════════════════
@@ -1784,8 +1847,8 @@ function renderLab(){
   labEl('bd-ss').innerHTML=labBd(a,function(t){return t.ss;});
   labEl('bd-dy').innerHTML=labBd(a,function(t){return LAB_DAYS[labD(t).getDay()];});
   // log (all trades)
-  var L=labT.slice().sort(function(x,y){var p=x.date+(x.time||''),q=y.date+(y.time||'');return p<q?1:p>q?-1:y.id-x.id;}),tn=L.reduce(function(z,t){return z+labPL(t);},0);
-  labEl('lab-log').innerHTML=L.length?'<table class="lab-tbl"><thead><tr><th>Day</th><th>Date</th><th>Time (SGT)</th><th>Session</th><th>Strategy</th><th>Ticker</th><th>VM level</th><th>Type</th><th>R:R</th><th>Risk</th><th>Profit</th><th>Result</th><th>Duration</th><th>Monetary Result</th><th></th></tr></thead><tbody>'+L.map(function(t){var v=labPL(t);return '<tr><td>'+LAB_DAYS[labD(t).getDay()]+'</td><td>'+t.date+'</td><td>'+(t.time||'—')+'</td><td>'+t.ss+'</td><td>'+t.st+'</td><td>'+t.tk+'</td><td>'+(t.lvl?labLv(t.lvl):'—')+'</td><td>'+t.ty+'</td><td>1:'+t.rr+'</td><td>'+labFm(t.risk)+'</td><td>'+labFm(t.risk*t.rr)+'</td><td>'+LAB_RES[t.res]+(t.res==='P'?' 1:'+t.pr:'')+'</td><td>'+labEsc(t.dur||'—')+'</td><td class="mr '+sc(v)+'">'+labFm(v)+'</td><td><button class="lab-e" data-edit="'+t.id+'" title="Edit">✎</button><button class="lab-x" data-id="'+t.id+'" title="Delete">✕</button></td></tr>';}).join('')+'</tbody><tfoot><tr><td colspan="13" style="text-align:right">Total</td><td class="mr '+sc(tn)+'">'+labFm(tn)+'</td><td></td></tr></tfoot></table>':'<div class="lab-empty">No trades yet. Click + Add a Trade.</div>';
+  var L=labSorted(),tn=L.reduce(function(z,t){return z+labPL(t);},0);
+  labEl('lab-log').innerHTML=L.length?'<table class="lab-tbl"><thead>'+labHead()+'</thead><tbody>'+L.map(function(t){var v=labPL(t);return '<tr><td>'+LAB_DAYS[labD(t).getDay()]+'</td><td>'+t.date+'</td><td>'+(t.time||'—')+'</td><td>'+t.ss+'</td><td>'+t.st+'</td><td>'+t.tk+'</td><td>'+(t.lvl?labLv(t.lvl):'—')+'</td><td>'+t.ty+'</td><td>1:'+t.rr+'</td><td>'+labFm(t.risk)+'</td><td>'+labFm(t.risk*t.rr)+'</td><td>'+LAB_RES[t.res]+(t.res==='P'?' 1:'+t.pr:'')+'</td><td>'+labEsc(t.dur||'—')+'</td><td class="mr '+sc(v)+'">'+labFm(v)+'</td><td><button class="lab-e" data-edit="'+t.id+'" title="Edit">✎</button><button class="lab-x" data-id="'+t.id+'" title="Delete">✕</button></td></tr>';}).join('')+'</tbody><tfoot><tr><td colspan="13" style="text-align:right">Total</td><td class="mr '+sc(tn)+'">'+labFm(tn)+'</td><td></td></tr></tfoot></table>':'<div class="lab-empty">No trades yet. Click + Add a Trade.</div>';
   labAn(a);
   labEl('ai-k').innerHTML=labChip('Trades recorded',labT.length)+labChip('VM level days',Object.keys(labH).length);
 }
@@ -1836,7 +1899,7 @@ function labTbl(a,fn,ord){
   ks.sort(ord?function(x,y){return ord.indexOf(x)-ord.indexOf(y);}:function(x,y){return labStats(g[y]).net-labStats(g[x]).net;});
   return '<table class="lab-tbl"><thead><tr><th></th><th>Trades</th><th>Win rate</th><th>W / L</th><th>Net P/L</th><th>Avg P/L</th></tr></thead><tbody>'+ks.map(function(k){var s=labStats(g[k]);return '<tr><td>'+labEsc(k)+'</td><td>'+s.n+'</td><td>'+(s.wr==null?'—':s.wr.toFixed(0)+'%')+'</td><td>'+(s.w+s.p)+' / '+s.l+'</td><td class="mr '+(s.net>0?'pos':s.net<0?'neg':'')+'">'+labFm(s.net,1)+'</td><td>'+labFm(s.exp,1)+'</td></tr>';}).join('')+'</tbody></table>';
 }
-var labH={},labO={},labLvT=null,labFetching=false,labFetchMsg='',LAB_YF={NQ:'NQ=F',ES:'ES=F',RTY:'RTY=F',GC:'GC=F',CL:'CL=F',YM:'YM=F'};
+var labH={},labO={},labLvT=null,labFetching=false,labFetchMsg='',LAB_YF={NQ:'NQ=F',ES:'ES=F',RTY:'RTY=F',GC:'GC=F',YM:'YM=F'};
 try{labH=JSON.parse(localStorage.getItem('sg-lvh')||'{}');labO=JSON.parse(localStorage.getItem('sg-ohlc')||'{}');}catch(e){}
 function labIso(s){var m=/(\d+)\s+([A-Za-z]+)\s+(\d{4})/.exec(s||''),i;if(!m)return null;i='janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].slice(0,3).toLowerCase());return i<0?null:m[3]+'-'+('0'+(i/3+1)).slice(-2)+'-'+('0'+m[1]).slice(-2);}
 function labArchive(e){
@@ -1943,16 +2006,23 @@ function labToast(m){if(typeof toast==='function')toast(m);}
 function labNm(k){return k==='MP'?'Mid Point':k==='H-Final'?'H Final':k==='L-Final'?'L Final':k;}
 function labLadder(tk,day){var g=getTypeGroup(tk),ks=g?(LEVELS_BY_TYPE[g][DTE_MAP[day]]||[]):[];return ks.map(function(k){return {k:k,l:LAB_PX[day]+'-'+labNm(k)};});}
 function labLvOpts(cur){
-  var d=labEl('lf-date').value,tk=labEl('lf-tk').value,dc=['','MON','TUE','WED','THU','FRI',''][new Date(d+'T12:00:00').getDay()]||'',h=labH[d+'|'+tk],L=dc?labLadder(tk,dc):[];
-  var o='<option value="">—</option>'+L.map(function(x){var p=h&&h.lv[x.k];return '<option value="'+x.l+'">'+x.l+(p!=null?' · '+p:'')+'</option>';}).join('');
-  if(cur&&!L.some(function(x){return x.l===cur;}))o+='<option value="'+cur+'">'+cur+'</option>';
+  var d=labEl('lf-date').value,tk=labEl('lf-tk').value,dt=new Date(d+'T12:00:00'),o='<option value="">—</option>',all=[];
+  if(!isNaN(dt)){
+    var mon=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()-((dt.getDay()+6)%7));
+    ['MON','TUE','WED','THU','FRI'].forEach(function(day,i){
+      var x=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),iso=x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2),h=labH[iso+'|'+tk],L=labLadder(tk,day);
+      if(!L.length)return;
+      o+='<optgroup label="'+LAB_DL[day]+'">'+L.map(function(y){all.push(y.l);var p=h&&h.lv[y.k];return '<option value="'+y.l+'">'+y.l+(p!=null?' · '+p:'')+'</option>';}).join('')+'</optgroup>';
+    });
+  }
+  if(cur&&all.indexOf(cur)<0)o+='<option value="'+cur+'">'+cur+'</option>';
   labEl('lf-lv').innerHTML=o;labEl('lf-lv').value=cur||'';
 }
 function labMdl(o,t){
   var md=labEl('lab-modal');
   if(!o){md.classList.remove('open');labEditId=null;labEl('lab-mt').textContent='Add a Trade';labEl('lab-add').textContent='+ Add trade';return;}
   labEditId=t?t.id:null;labEl('lab-mt').textContent=t?'Edit trade':'Add a Trade';labEl('lab-add').textContent=t?'Save changes':'+ Add trade';
-  if(t){var m={date:'lf-date',time:'lf-time',ss:'lf-ss',st:'lf-st',tk:'lf-tk',ty:'lf-ty',rr:'lf-rr',risk:'lf-risk',res:'lf-res',dur:'lf-dur'};Object.keys(m).forEach(function(k){labEl(m[k]).value=t[k]==null?'':t[k];});labEl('lf-dur').value=labDur(t.dur);labEl('lf-pr').value=t.pr||1;labEl('lf-pr').disabled=t.res!=='P';}
+  if(t){var sel=labEl('lf-tk');if(t.tk&&![].some.call(sel.options,function(o){return o.text===t.tk;})){var op=document.createElement('option');op.textContent=t.tk;sel.appendChild(op);}var m={date:'lf-date',time:'lf-time',ss:'lf-ss',st:'lf-st',tk:'lf-tk',ty:'lf-ty',rr:'lf-rr',risk:'lf-risk',res:'lf-res',dur:'lf-dur'};Object.keys(m).forEach(function(k){labEl(m[k]).value=t[k]==null?'':t[k];});labEl('lf-dur').value=labDur(t.dur);labEl('lf-pr').value=t.pr||1;labEl('lf-pr').disabled=t.res!=='P';}
   labLvOpts(t?(t.lvl||''):labEl('lf-lv').value);md.classList.add('open');
 }
 function labMult(t){
@@ -2043,7 +2113,7 @@ function importLevelsCSV(file){
       var ix={ses:h.indexOf('session'),day:h.indexOf('day'),tk:h.indexOf('ticker'),lv:h.indexOf('level'),val:h.indexOf('value'),dt:h.indexOf('date'),em:h.indexOf('em'),sp:-1,iv:-1};
       h.forEach(function(x,i){if(x.indexOf('settlement')===0)ix.sp=i;if(x.indexOf('iv')===0)ix.iv=i;LV_ALL.forEach(function(k){if(x===k.toLowerCase())LC[k]=i;});});
       if(ix.day<0||ix.tk<0||(ix.val<0&&ix.sp<0))throw 0;
-      var grp={},estIV=false;
+      sessBackToLive();var grp={},estIV=false;
       rows.forEach(function(r){
         var tk=(r[ix.tk]||'').trim().toUpperCase(),dy=(r[ix.day]||'').trim().toUpperCase().slice(0,3),g=FCFG[tk]?'futures':SSCFG[tk]?'stocks':SECCFG[tk]?'sectors':null;
         if(!g||DAYS.indexOf(dy)<0)return;
@@ -2215,6 +2285,51 @@ window.addEventListener('load',function(){
   if(cloudSession())setTimeout(cloudPull,3500);
 });
 
+// ══ LAB: SORTABLE TRADE LOG ════════════════════════════════════════
+var labSort={k:'date',d:-1};
+function labLvRank(l){
+  if(!l)return 99999;
+  var m=/^(M|T|W|TH|F)-/.exec(l),r=FUTURES_COLS.indexOf(stripDayPrefix(l));
+  return (m?['M','T','W','TH','F'].indexOf(m[1]):9)*100+(r<0?50:r);
+}
+function labKey(t,k){
+  switch(k){
+    case 'day':return (labD(t).getDay()+6)%7;
+    case 'date':return t.date+(t.time||'');
+    case 'time':return t.time||'';
+    case 'session':return t.ss||'';
+    case 'st':return t.st||'';
+    case 'tk':return t.tk||'';
+    case 'lv':return labLvRank(t.lvl);
+    case 'ty':return t.ty||'';
+    case 'rr':return +t.rr||0;
+    case 'risk':return +t.risk||0;
+    case 'profit':return (+t.risk||0)*(+t.rr||0);
+    case 'res':return {W:0,P:1,BE:2,L:3}[t.res];
+    case 'dur':return labDur(t.dur)==='<1H'?0:1;
+    case 'pl':return labPL(t);
+  }
+  return 0;
+}
+function labSorted(){
+  var k=labSort.k,d=labSort.d;
+  return labT.slice().sort(function(x,y){
+    var a=labKey(x,k),b=labKey(y,k),c=a<b?-1:a>b?1:0;if(c)return c*d;
+    var p=x.date+(x.time||''),q=y.date+(y.time||'');return p<q?1:p>q?-1:y.id-x.id;
+  });
+}
+function labHead(){
+  var C=[['day','Day'],['date','Date'],['time','Time (SGT)'],['session','Session'],['st','Strategy'],['tk','Ticker'],['lv','VM level'],['ty','Type'],['rr','R:R'],['risk','Risk'],['profit','Profit'],['res','Result'],['dur','Duration'],['pl','Monetary Result']];
+  return '<tr>'+C.map(function(c){var on=labSort.k===c[0];return '<th class="lab-sh" data-k="'+c[0]+'" title="Click to sort">'+c[1]+(on?(labSort.d>0?' ▲':' ▼'):'')+'</th>';}).join('')+'<th></th></tr>';
+}
+window.addEventListener('load',function(){
+  labEl('lab-log').addEventListener('click',function(e){
+    var h=e.target.closest('.lab-sh');if(!h)return;
+    var k=h.dataset.k;if(labSort.k===k)labSort.d*=-1;else labSort={k:k,d:1};
+    renderLab();
+  });
+});
+
 // ══ ACCENT PALETTE ═════════════════════════════════════════════════
 function setAccent(a){
   document.body.dataset.accent=a;
@@ -2234,16 +2349,19 @@ function goSub(id){
   document.querySelectorAll('.subpg').forEach(function(p){p.classList.toggle('on',p.id==='sp-'+id);});
   document.querySelectorAll('.tn').forEach(function(n){n.classList.toggle('on',n.dataset.sp===id);});
   document.getElementById('main').scrollTop=0;
-  if(id==='levels')renderLevels();
+  if(id==='levels'){sessAutoLoad();renderLevels();}
   if(id==='lab')labGo('st');
 }
+var futDay=null;
 function switchTab(tab){
-  curTab=tab;
+  var prevTab=curTab;curTab=tab;
   document.getElementById('tab-futures').style.display=tab==='futures'?'':'none';
   document.getElementById('tab-stocks').style.display=tab==='stocks'?'':'none';
   document.getElementById('tab-sectors').style.display=tab==='sectors'?'':'none';
   document.querySelectorAll('.dtab').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab);});
-  updateFilledCount();
+  if(tab!=='futures'){if(prevTab==='futures')futDay=curDay;if(curDay!=='MON')selectDay('MON');}
+  else if(prevTab!=='futures'&&futDay&&futDay!==curDay)selectDay(futDay);
+  applyDayLock();updateFilledCount();
 }
 function setTheme(t){
   document.body.dataset.theme=t;
