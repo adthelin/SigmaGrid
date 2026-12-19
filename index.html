@@ -2531,7 +2531,7 @@ var FIRMS={MFFU:{n:'MyFundedFutures',lock:1},TOF:{n:'TopOneFutures',lock:0},ALPH
 var PLATFORMS=['Tradovate','Fintevo','Hyperprop'];
 var RULES={50000:{eval:{dd:2000,target:3000},funded:{dd:2000}},25000:{eval:{dd:1000,target:1250},funded:{dd:1000}}};
 var BUF=100;                                      // funded buffer above the drawdown; drawdown locks once reached
-var TOP={dll:500,minDays:7,extra:3,cons:0.15};    // TopOneFutures funded rules
+var TOP={dll:500,cons:0.15,min:{25000:1250,50000:2500}};  // TopOneFutures funded: DLL, consistency, minimum payout profit by account size
 var armed=false;
 var q=function(s){return document.querySelector(s);};
 var save=function(){try{localStorage.setItem('sg-accounts',JSON.stringify(amS));}catch(e){}};
@@ -2602,14 +2602,17 @@ function render(){
   for(var w=1;w<=wmax;w++){var v=W[w]||0;wr+='<tr><td>'+('0'+w).slice(-2)+'</td><td class="'+cls(v)+'">'+fm(v)+'</td><td class="'+cls(v)+'">'+pc(v/r.dd*100)+'</td></tr>';}
   var tof='';
   if(!ev&&a.firm==='TOF'){
-    var days=c.rows.filter(function(x){return x.p!==0;}).length,need=TOP.minDays+TOP.extra*c.dll;
-    var best=Math.max.apply(null,[0].concat(c.rows.map(function(x){return x.p;})));
-    var pct=c.pnl>0?best/c.pnl:null,okD=days>=need,okC=pct!==null&&pct<=TOP.cons;
-    tof='<div class="card am-pad"><div class="am-ph"><h3>TopOneFutures payout rules</h3><i class="am-b '+(okD&&okC?'p':'f')+'">'+(okD&&okC?'Payout ready':'Not yet')+'</i></div><div class="am-rule">'
-      +'<div class="'+(okD?'ok':'no')+'"><small>Trading days</small><b>'+days+' / '+need+'</b></div>'
-      +'<div class="'+(c.dll?'no':'ok')+'"><small>DLL hits ('+fm(-TOP.dll)+' day)</small><b>'+c.dll+(c.dll?' (+'+TOP.extra*c.dll+' days)':'')+'</b></div>'
-      +'<div class="'+(okC?'ok':'no')+'"><small>Best day of total profit (max 15%)</small><b>'+(pct===null?'No profit yet':(pct*100).toFixed(1)+'%')+'</b></div></div>'
-      +'<div class="am-h">Minimum '+TOP.minDays+' trading days. Each day that hits the DLL adds '+TOP.extra+' extra days.</div></div>';
+    // Payout = at least the minimum profit AND highest day <= 15% of total profit
+    var mp=TOP.min[a.size],best=Math.max.apply(null,[0].concat(c.rows.map(function(x){return x.p;})));
+    var byBest=Math.ceil(best/TOP.cons*100-1e-6)/100,tg=Math.max(mp,byBest),left=Math.max(0,tg-c.pnl),cap=tg*TOP.cons;
+    var dleft=left>0?Math.ceil(left/cap-1e-9):0,pct=c.pnl>0?best/c.pnl:null;
+    var okC=pct!==null&&pct<=TOP.cons+1e-9,ready=left<=0&&okC;
+    tof='<div class="card am-pad"><div class="am-ph"><h3>TopOneFutures payout</h3><i class="am-b '+(ready?'p':'f')+'">'+(ready?'Payout ready':'Not yet')+'</i></div><div class="am-rule">'
+      +'<div class="'+(left<=0?'ok':'no')+'"><small>Profit needed for payout</small><b>'+fm(tg)+'</b><small>'+(byBest>mp?'Highest day '+fm(best)+' \u00f7 15%':'Minimum payout profit')+'</small></div>'
+      +'<div class="'+(left<=0?'ok':'no')+'"><small>Still to make</small><b>'+(left>0?fm(left):'\u2713 Reached')+'</b><small>Profit so far '+fm(c.pnl)+'</small></div>'
+      +'<div class="'+(okC?'ok':'no')+'"><small>Consistency (highest day \u00f7 total profit)</small><b>'+(pct===null?'No profit yet':(pct*100).toFixed(2)+'%')+'</b><small>Limit 15%</small></div>'
+      +'<div class="'+(left<=0?'ok':'no')+'"><small>Min trading days left</small><b>'+(left>0?dleft:'\u2713 Done')+'</b><small>'+(left>0?'If each day stays \u2264 '+fm(cap):'')+'</small></div></div>'
+      +'<div class="am-h">A payout needs at least <b>'+fm(mp)+'</b> profit with your highest day no more than 15% of total profit. A bigger winning day raises the profit you need. DLL hits so far: <b>'+c.dll+'</b> (days losing '+fm(TOP.dll)+' or more).</div></div>';
   }
   var rows=c.rows.map(function(x){return '<tr><td>'+('0'+x.wk).slice(-2)+'</td><td>'+dow(x.d)+'</td><td>'+fd(x.d)+'</td><td class="'+cls(x.p)+'">'+fm(x.p,1)+'</td><td>'+fm(x.bal)+'</td><td>'+(x.buf>0?fm(x.buf):'\u2713 Reached')+'</td><td class="'+(x.left<=0?'neg':'')+'">'+fm(x.left)+'</td><td><button class="am-x" data-del="'+x.d+'" aria-label="Delete day">\u00d7</button></td></tr>';}).join('')
     ||'<tr><td colspan="8" style="text-align:center;color:var(--tx3);padding:26px;font-family:var(--ff)">No days logged yet. Add your first day&rsquo;s PnL above.</td></tr>';
@@ -2634,7 +2637,7 @@ function render(){
 function prev(){var e=q('#am-ed'),w=q('#am-wkp'),a=cur();if(e&&w&&e.value&&a)w.textContent=e.value<a.start?'Before start':'Week '+('0'+wk(a,e.value)).slice(-2)+' ('+dow(e.value)+')';}
 function rulePv(){
   var s=+q('#am-sz').value,t=q('#am-ty').value,r=RULES[s][t];
-  q('#am-pv').innerHTML=t==='eval'?'Evaluation: <b>'+fm(r.target)+'</b> profit target with <b>'+fm(r.dd)+'</b> EOD drawdown. Passing creates a funded account.':'Funded: <b>'+fm(r.dd)+'</b> trailing drawdown'+(q('#am-fm').value==='TOF'?', 15% consistency and a minimum of 7 trading days':'')+'.';
+  q('#am-pv').innerHTML=t==='eval'?'Evaluation: <b>'+fm(r.target)+'</b> profit target with <b>'+fm(r.dd)+'</b> EOD drawdown. Passing creates a funded account.':'Funded: <b>'+fm(r.dd)+'</b> trailing drawdown'+(q('#am-fm').value==='TOF'?', 15% consistency and at least '+fm(TOP.min[s])+' profit for a payout':'')+'.';
 }
 var sp=q('#sp-acct');
 sp.addEventListener('click',function(e){
