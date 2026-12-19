@@ -380,6 +380,42 @@ body[data-accent]:not([data-accent="blue"]):not([data-theme="light"]) #pg-app{ba
 .lab-sh{cursor:pointer;user-select:none}.lab-sh:hover{color:var(--ac2)}
 .ds-off{opacity:.3;filter:grayscale(1);cursor:not-allowed}
 .sess-nav{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.sess-nav button{cursor:pointer;padding:6px 12px}.sess-nav button:disabled{opacity:.3;cursor:default}.sess-cnt{font-size:11px;color:var(--tx3);margin-left:4px}
+
+/* ACCOUNT MANAGEMENT */
+.am-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px;margin:14px 0 20px}
+.am-c{text-align:left;background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:3px;font-family:var(--ff);color:var(--tx)}
+.am-c:hover{border-color:var(--bd3)}.am-c.on{border-color:var(--ac2);box-shadow:0 0 0 1px var(--ac2)}
+.am-c .r{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--tx2)}
+.am-fn{font-size:14px;font-weight:600}.am-s{font-size:12px;color:var(--tx2)}
+.am-bal{font-family:var(--fm);font-size:19px;font-weight:500;margin-top:6px}
+.am-b{font-size:10px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--s3);color:var(--ac2);font-style:normal}
+.am-b.p{color:var(--bull2)}.am-b.d{color:var(--bear2)}.am-b.f{color:var(--gold2)}
+.am-pad{padding:18px 20px;margin-bottom:16px}
+.am-ph{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-bottom:16px}
+.am-ph h3{font-size:18px;font-weight:500;margin-bottom:8px}
+.am-ch{display:flex;gap:6px;flex-wrap:wrap}
+.am-ch span{border:1px solid var(--bd2);border-radius:6px;padding:2px 9px;font-size:12px;color:var(--tx2)}
+.am-ch select{background:none;border:0;color:inherit;font:inherit;outline:none;cursor:pointer}
+.am-ch option{background:var(--s1);color:var(--tx)}
+.am-pad .stat-chips{margin-bottom:6px}
+.am-bar{height:5px;border-radius:9px;background:var(--s3);overflow:hidden;margin-top:8px}
+.am-bar i{display:block;height:100%;background:var(--ac2)}
+.am-rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.am-rule div{border-left:3px solid var(--bd2);padding-left:10px}.am-rule .ok{border-color:var(--bull2)}.am-rule .no{border-color:var(--gold2)}
+.am-rule small{display:block;color:var(--tx2);font-size:11px}.am-rule b{font-family:var(--fm);font-size:15px;font-weight:500}
+.am-h{font-size:12px;color:var(--tx2);margin-top:10px}.am-h b{color:var(--tx)}
+.am-f{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.am-f .lf{min-width:160px}
+.am-tw{overflow-x:auto}
+.am-t{width:100%;border-collapse:collapse;min-width:660px;font-size:12.5px}
+.am-t th{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--tx3);font-weight:600;padding:9px 10px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}
+.am-t td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--bd);font-family:var(--fm);white-space:nowrap}
+.am-t th:nth-child(-n+3),.am-t td:nth-child(-n+3){text-align:left}
+.am-t.w{min-width:0}.am-t.w th:nth-child(n+2),.am-t.w td:nth-child(n+2){text-align:right}
+.am-x{background:none;border:0;color:var(--tx2);cursor:pointer;font-size:16px}.am-x:hover{color:var(--bear2)}
+.am-2{display:grid;grid-template-columns:2fr 1fr;gap:16px}@media(max-width:900px){.am-2{grid-template-columns:1fr}}
+.am-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.am-form .lf.w{grid-column:span 2}
+.am-del{color:var(--bear2)!important;border-color:var(--bear2)!important}
+@media print{#sp-acct{display:none!important}}
 </style>
 </head>
 <body data-theme="dark">
@@ -431,6 +467,7 @@ body[data-accent]:not([data-accent="blue"]):not([data-theme="light"]) #pg-app{ba
         <button class="tn on" data-sp="calc">🧮 Calculate</button>
         <button class="tn" data-sp="levels">📊 Levels</button>
         <button class="tn" data-sp="lab">🧪 Trading Lab</button>
+        <button class="tn" data-sp="acct">🏦 Account Management</button>
         <button class="tn" data-sp="learn">📚 Learn</button>
       </div>
     </div>
@@ -636,6 +673,26 @@ body[data-accent]:not([data-accent="blue"]):not([data-theme="light"]) #pg-app{ba
 </div>
 <div class="modal-actions"><button class="modal-cancel" id="lab-close">Close</button><button class="modal-save" id="lab-add">+ Add trade</button></div>
 </div></div>
+    </div>
+    <!-- ACCOUNT MANAGEMENT -->
+    <div class="subpg" id="sp-acct">
+      <div class="pg-title-row"><div class="pg-title">Account Management</div><button class="lab-addbtn" id="am-add">+ Add an account</button></div>
+      <div class="pg-sub">Track every evaluation and funded account. Log each day&rsquo;s PnL and the week number, balance, buffer and drawdown update on their own.</div>
+      <div id="am-cards" class="am-cards"></div>
+      <div id="am-detail"></div>
+      <div class="modal-overlay" id="am-modal"><div class="modal">
+        <div class="modal-title">Add an account</div>
+        <div class="modal-sub">Past start dates are fine. You can back-fill earlier days after adding it.</div>
+        <div class="am-form">
+          <div class="lf"><label>Prop firm</label><select id="am-fm"></select></div>
+          <div class="lf"><label>Platform</label><select id="am-pl"></select></div>
+          <div class="lf"><label>Account size</label><select id="am-sz"><option value="50000">$50,000</option><option value="25000">$25,000</option></select></div>
+          <div class="lf"><label>Account type</label><select id="am-ty"><option value="eval">Evaluation</option><option value="funded">Funded</option></select></div>
+          <div class="lf w"><label>Start date</label><input type="date" id="am-sd"></div>
+        </div>
+        <div class="am-h" id="am-pv"></div>
+        <div class="modal-actions"><button class="modal-cancel" id="am-cx">Cancel</button><button class="modal-save" id="am-ok">Add account</button></div>
+      </div></div>
     </div>
     <div class="subpg" id="sp-learn">
       <div class="pg-title-row"><div class="pg-title">Learn</div></div>
@@ -2174,7 +2231,7 @@ window.addEventListener('load',function(){
 // ══ EMAIL LOGIN + CLOUD SYNC (Supabase) ════════════════════════════
 // Paste your Supabase Project URL and anon public key below to turn on email login and cross-device sync.
 var SG_CLOUD={url:'https://finwvnnscbrgydhzcvsz.supabase.co',key:'sb_publishable_f8kIFEg9Lmp8IsK_spV4Tg_GUcVTdeO'};
-var SG_SYNC=['sg-lab2','sg-lvh','sg-sessions','sg-accent'],cloudT=null,cloudApply=false;
+var SG_SYNC=['sg-lab2','sg-lvh','sg-sessions','sg-accent','sg-accounts'],cloudT=null,cloudApply=false;
 function cloudOn(){return !!(SG_CLOUD.url&&SG_CLOUD.key);}
 function cloudSession(){try{return JSON.parse(localStorage.getItem('sg-auth')||'null');}catch(e){return null;}}
 function cloudName(){var s=cloudSession();return s&&s.user&&s.user.email?s.user.email.split('@')[0]:null;}
@@ -2191,7 +2248,7 @@ function cloudToken(){
   if(Date.now()<s.exp)return Promise.resolve(s.access);
   return cloudReq('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:s.refresh}}).then(function(j){return cloudStore(j).access;});
 }
-function cloudSnap(){return {trades:labT,levelHistory:labH,sessions:savedSessions,accent:localStorage.getItem('sg-accent')||''};}
+function cloudSnap(){return {trades:labT,levelHistory:labH,sessions:savedSessions,accent:localStorage.getItem('sg-accent')||'',accounts:(typeof amS!=='undefined'?amS.accounts:[])};}
 function cloudSend(now){
   return cloudToken().then(function(tk){var s=cloudSession();
     return cloudReq('/rest/v1/user_data?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:s.user.id,data:cloudSnap(),updated_at:new Date().toISOString()},keepalive:!!now},tk);
@@ -2204,18 +2261,18 @@ function cloudPush(now){
   if(now)go();else cloudT=setTimeout(go,1500);
 }
 function cloudWipe(){
-  labT=[];labH={};savedSessions={};
+  labT=[];labH={};savedSessions={};if(typeof amS!=='undefined')amS={accounts:[],sel:null};
   SG_SYNC.concat(['sg-finnhub-key','sg-adopt','sg-dirty']).forEach(function(k){localStorage.removeItem(k);});
 }
 // Local data always belongs to exactly one account. A different account never inherits it.
 function cloudClaim(){
   var s=cloudSession();if(!s||!s.user)return;
-  var uid=s.user.id,own=localStorage.getItem('sg-uid'),has=labT.length||Object.keys(savedSessions).length||Object.keys(labH).length;
+  var uid=s.user.id,own=localStorage.getItem('sg-uid'),has=labT.length||Object.keys(savedSessions).length||Object.keys(labH).length||(typeof amS!=='undefined'&&amS.accounts.length);
   cloudApply=true;
   if(own&&own!==uid)cloudWipe();
   else if(!own&&has){if(confirm('This browser has trades or levels saved before accounts existed. Add them to '+s.user.email+'?'))localStorage.setItem('sg-adopt','1');else cloudWipe();}
   var pend=localStorage.getItem('sg-pend-'+uid);
-  if(pend){try{var q=JSON.parse(pend);labT=q.trades||[];labH=q.levelHistory||{};savedSessions=q.sessions||{};localStorage.setItem('sg-dirty','1');}catch(e){}localStorage.removeItem('sg-pend-'+uid);}
+  if(pend){try{var q=JSON.parse(pend);labT=q.trades||[];labH=q.levelHistory||{};savedSessions=q.sessions||{};if(q.accounts&&typeof amS!=='undefined'){amS.accounts=q.accounts;localStorage.setItem('sg-accounts',JSON.stringify(amS));}localStorage.setItem('sg-dirty','1');}catch(e){}localStorage.removeItem('sg-pend-'+uid);}
   localStorage.setItem('sg-uid',uid);
   cloudApply=false;
 }
@@ -2225,13 +2282,13 @@ function cloudPull(){
     var dirty=localStorage.getItem('sg-dirty')==='1',adopt=localStorage.getItem('sg-adopt')==='1',c=rows&&rows[0]&&rows[0].data;
     cloudApply=true;
     if(c&&!dirty){
-      if(adopt){var ids={};labT.forEach(function(t){ids[t.id]=1;});(c.trades||[]).forEach(function(t){if(!ids[t.id])labT.push(t);});labH=Object.assign({},c.levelHistory||{},labH);savedSessions=Object.assign({},c.sessions||{},savedSessions);}
-      else{labT=c.trades||[];labH=c.levelHistory||{};savedSessions=c.sessions||{};}
+      if(adopt){var ids={};labT.forEach(function(t){ids[t.id]=1;});(c.trades||[]).forEach(function(t){if(!ids[t.id])labT.push(t);});labH=Object.assign({},c.levelHistory||{},labH);savedSessions=Object.assign({},c.sessions||{},savedSessions);if(typeof amS!=='undefined'){var aid={};amS.accounts.forEach(function(a){aid[a.id]=1;});(c.accounts||[]).forEach(function(a){if(!aid[a.id])amS.accounts.push(a);});}}
+      else{labT=c.trades||[];labH=c.levelHistory||{};savedSessions=c.sessions||{};if(c.accounts&&typeof amS!=='undefined')amS.accounts=c.accounts;}
       if(c.accent&&typeof setAccent==='function')setAccent(c.accent);
     }
-    localStorage.setItem('sg-lab2',JSON.stringify(labT));localStorage.setItem('sg-lvh',JSON.stringify(labH));localStorage.setItem('sg-sessions',JSON.stringify(savedSessions));localStorage.removeItem('sg-adopt');
+    localStorage.setItem('sg-lab2',JSON.stringify(labT));localStorage.setItem('sg-lvh',JSON.stringify(labH));localStorage.setItem('sg-sessions',JSON.stringify(savedSessions));if(typeof amS!=='undefined')localStorage.setItem('sg-accounts',JSON.stringify(amS));localStorage.removeItem('sg-adopt');
     cloudApply=false;
-    renderSessionChips();renderLab();if(document.getElementById('levels-container'))renderLevels();
+    renderSessionChips();renderLab();if(document.getElementById('levels-container'))renderLevels();if(typeof amRender==='function')amRender();
     if(!c||dirty||adopt)cloudPush(true);else cloudStat('Synced',true);
   }).catch(function(e){cloudApply=false;if(/jwt|expired|invalid|not signed|refresh/i.test(e.message)){localStorage.removeItem('sg-auth');showPage('pg-login');}else cloudStat('Offline: using data on this device');});
 }
@@ -2351,6 +2408,7 @@ function goSub(id){
   document.getElementById('main').scrollTop=0;
   if(id==='levels'){sessAutoLoad();renderLevels();}
   if(id==='lab')labGo('st');
+  if(id==='acct'&&typeof amRender==='function')amRender();
 }
 var futDay=null;
 function switchTab(tab){
@@ -2462,6 +2520,149 @@ window.addEventListener('load',function(){
     });
   });
 });
+</script>
+<script>
+// ══ ACCOUNT MANAGEMENT ═══════════════════════════════════════════
+var amS={accounts:[],sel:null};
+try{var _amr=JSON.parse(localStorage.getItem('sg-accounts')||'null');if(_amr&&_amr.accounts)amS=_amr;}catch(e){}
+(function(){
+// ---- Rules (edit here) ----
+var FIRMS={MFFU:{n:'MyFundedFutures',lock:1},TOF:{n:'TopOneFutures',lock:0},ALPHA:{n:'Alphafunded',lock:1},TPT:{n:'TakeProfitTrader',lock:1},LUCID:{n:'Lucid',lock:1}};
+var PLATFORMS=['Tradovate','Fintevo','Hyperprop'];
+var RULES={50000:{eval:{dd:2000,target:3000},funded:{dd:2000}},25000:{eval:{dd:1000,target:1250},funded:{dd:1000}}};
+var BUF=100;                                      // funded buffer above the drawdown; drawdown locks once reached
+var TOP={dll:500,minDays:7,extra:3,cons:0.15};    // TopOneFutures funded rules
+var armed=false;
+var q=function(s){return document.querySelector(s);};
+var save=function(){try{localStorage.setItem('sg-accounts',JSON.stringify(amS));}catch(e){}};
+var uid=function(){return Math.random().toString(36).slice(2,9);};
+function fm(n,sg){return (n<0?'-':sg&&n>0?'+':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function pc(v){var r=Math.round(v*100)/100;return (r>0?'+':r<0?'-':'')+Math.abs(r).toFixed(2)+'%';}
+function D(s){return new Date(s+'T00:00:00Z');}
+function iso(d){return d.toISOString().slice(0,10);}
+function dow(s){return D(s).toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'});}
+function fd(s){return D(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});}
+function wk(a,d){return Math.floor((D(d)-D(a.start))/6048e5)+1;}
+function today(){return new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);}
+function nextDay(s){var d=D(s);do{d.setUTCDate(d.getUTCDate()+1);}while(d.getUTCDay()===0||d.getUTCDay()===6);return iso(d);}
+function cls(v){return v<0?'neg':v>0?'pos':'';}
+
+function calc(a){
+  var r=RULES[a.size][a.type],st=a.size,ev=a.type==='eval';
+  var bal=st,peak=st,dll=0,pass=null,breach=null,rows=[];
+  a.entries.slice().sort(function(x,y){return x.d<y.d?-1:1;}).forEach(function(e){
+    bal+=e.p;peak=Math.max(peak,bal);if(e.p<=-TOP.dll)dll++;
+    var lk=!ev&&FIRMS[a.firm].lock&&peak>=st+r.dd+BUF;
+    var floor=ev?Math.min(st,peak-r.dd):lk?st+BUF:peak-r.dd;
+    var buf=Math.max(0,(ev?st+r.target:st+r.dd+BUF)-bal),left=bal-floor;
+    rows.push({d:e.d,p:e.p,bal:bal,buf:buf,left:left,wk:wk(a,e.d)});
+    if(ev&&!pass&&bal>=st+r.target)pass=e.d;
+    if(!breach&&left<=0)breach=e.d;
+  });
+  var l=rows.length?rows[rows.length-1]:{bal:st,buf:ev?r.target:r.dd+BUF,left:r.dd};
+  return {rows:rows,r:r,ev:ev,dll:dll,pass:pass,breach:breach,bal:l.bal,pnl:l.bal-st,buf:l.buf,left:l.left};
+}
+function addEntry(a,d,p){
+  if(!d||d<a.start)return 'Pick a date on or after the start date ('+fd(a.start)+').';
+  if(!isFinite(p))return 'Enter the day\u2019s PnL, for example 250 or -120.';
+  var e=a.entries.filter(function(x){return x.d===d;})[0];
+  if(e)e.p=p;else a.entries.push({d:d,p:p});
+  var c=calc(a);
+  if(a.type==='eval'&&c.pass&&!a.passedOn){
+    a.passedOn=c.pass;
+    var f={id:uid(),firm:a.firm,platform:a.platform,size:a.size,type:'funded',start:nextDay(c.pass),entries:[],from:a.id};
+    a.fundedId=f.id;amS.accounts.push(f);amS.sel=f.id;
+    toast('Evaluation passed. A new funded account was created.');
+  }
+  save();return null;
+}
+function badge(a,c){
+  return a.passedOn?'<i class="am-b p">\u2713 Passed</i>':c.breach?'<i class="am-b d">Breached</i>':a.type==='eval'?'<i class="am-b">Eval</i>':'<i class="am-b f">Funded</i>';
+}
+function cur(){return amS.accounts.filter(function(x){return x.id===amS.sel;})[0];}
+
+function render(){
+  var A=amS.accounts,cards=q('#am-cards'),det=q('#am-detail');
+  if(!cards)return;
+  if(!A.length){
+    cards.innerHTML='<div class="card" style="grid-column:1/-1;padding:52px;text-align:center;color:var(--tx3);font-size:13px;font-style:italic">No accounts yet. Click &ldquo;Add an account&rdquo; to start tracking an evaluation or funded account.</div>';
+    det.innerHTML='';return;
+  }
+  if(!cur())amS.sel=A[0].id;
+  cards.innerHTML=A.map(function(a,i){var c=calc(a);
+    return '<button class="am-c'+(a.id===amS.sel?' on':'')+'" data-sel="'+a.id+'"><span class="r"><b>ACC NO.'+(i+1)+'</b>'+badge(a,c)+'</span><span class="am-fn">'+FIRMS[a.firm].n+'</span><span class="am-s">$'+a.size/1000+'K '+(a.type==='eval'?'Evaluation':'Funded')+'</span>'+(a.platform?'<span class="am-s">'+a.platform+'</span>':'')+'<span class="am-bal">'+fm(c.bal)+'</span><span class="am-s">'+(a.type==='eval'?'EOD':'Trailing')+' DD left '+fm(c.left)+'</span></button>';}).join('');
+  var a=cur(),idx=A.indexOf(a),c=calc(a),ev=c.ev,r=c.r;
+  var closed=!!a.passedOn||!!c.breach;
+  var lastD=c.rows.length?c.rows[c.rows.length-1].d:null,nd=lastD?nextDay(lastD):a.start;
+  var dv=nd>today()?(today()<a.start?a.start:today()):nd;
+  var tgt=ev?Math.min(100,Math.max(0,c.pnl/r.target*100)):Math.min(100,Math.max(0,(1-c.buf/(r.dd+BUF))*100));
+  var ddp=Math.min(100,Math.max(0,c.left/r.dd*100));
+  var W={};c.rows.forEach(function(x){W[x.wk]=(W[x.wk]||0)+x.p;});
+  var wmax=Math.max.apply(null,[4].concat(Object.keys(W).map(Number))),wr='';
+  for(var w=1;w<=wmax;w++){var v=W[w]||0;wr+='<tr><td>'+('0'+w).slice(-2)+'</td><td class="'+cls(v)+'">'+fm(v)+'</td><td class="'+cls(v)+'">'+pc(v/r.dd*100)+'</td></tr>';}
+  var tof='';
+  if(!ev&&a.firm==='TOF'){
+    var days=c.rows.filter(function(x){return x.p!==0;}).length,need=TOP.minDays+TOP.extra*c.dll;
+    var best=Math.max.apply(null,[0].concat(c.rows.map(function(x){return x.p;})));
+    var pct=c.pnl>0?best/c.pnl:null,okD=days>=need,okC=pct!==null&&pct<=TOP.cons;
+    tof='<div class="card am-pad"><div class="am-ph"><h3>TopOneFutures payout rules</h3><i class="am-b '+(okD&&okC?'p':'f')+'">'+(okD&&okC?'Payout ready':'Not yet')+'</i></div><div class="am-rule">'
+      +'<div class="'+(okD?'ok':'no')+'"><small>Trading days</small><b>'+days+' / '+need+'</b></div>'
+      +'<div class="'+(c.dll?'no':'ok')+'"><small>DLL hits ('+fm(-TOP.dll)+' day)</small><b>'+c.dll+(c.dll?' (+'+TOP.extra*c.dll+' days)':'')+'</b></div>'
+      +'<div class="'+(okC?'ok':'no')+'"><small>Best day of total profit (max 15%)</small><b>'+(pct===null?'No profit yet':(pct*100).toFixed(1)+'%')+'</b></div></div>'
+      +'<div class="am-h">Minimum '+TOP.minDays+' trading days. Each day that hits the DLL adds '+TOP.extra+' extra days.</div></div>';
+  }
+  var rows=c.rows.map(function(x){return '<tr><td>'+('0'+x.wk).slice(-2)+'</td><td>'+dow(x.d)+'</td><td>'+fd(x.d)+'</td><td class="'+cls(x.p)+'">'+fm(x.p,1)+'</td><td>'+fm(x.bal)+'</td><td>'+(x.buf>0?fm(x.buf):'\u2713 Reached')+'</td><td class="'+(x.left<=0?'neg':'')+'">'+fm(x.left)+'</td><td><button class="am-x" data-del="'+x.d+'" aria-label="Delete day">\u00d7</button></td></tr>';}).join('')
+    ||'<tr><td colspan="8" style="text-align:center;color:var(--tx3);padding:26px;font-family:var(--ff)">No days logged yet. Add your first day&rsquo;s PnL above.</td></tr>';
+  var plat='<span><select data-plat="1" aria-label="Platform"><option value="">Platform</option>'+PLATFORMS.map(function(p){return '<option'+(p===a.platform?' selected':'')+'>'+p+'</option>';}).join('')+'</select></span>';
+  det.innerHTML=
+   '<div class="card am-pad"><div class="am-ph"><div><h3>ACC NO.'+(idx+1)+' &middot; '+FIRMS[a.firm].n+' '+badge(a,c)+'</h3><div class="am-ch">'+plat+'<span>$'+a.size.toLocaleString()+'</span><span>'+(ev?'Evaluation':'Funded')+'</span><span>Started '+fd(a.start)+'</span>'
+   +(ev?'<span>Profit target '+fm(r.target)+'</span><span>EOD drawdown '+fm(r.dd)+'</span>':'<span>Trailing drawdown '+fm(r.dd)+'</span>')+'</div></div>'
+   +'<button class="modal-cancel'+(armed?' am-del':'')+'" data-rm="1">'+(armed?'Click again to delete':'Delete account')+'</button></div>'
+   +'<div class="stat-chips">'
+   +'<div class="chip"><div class="chip-val">'+fm(c.bal)+'</div><div class="chip-lbl">Current balance</div><div class="'+cls(c.pnl)+'" style="font-size:12px;margin-top:6px;font-family:var(--fm)">'+fm(c.pnl,1)+' total PnL</div></div>'
+   +'<div class="chip"><div class="chip-val">'+(c.buf>0?fm(c.buf):'\u2713 Reached')+'</div><div class="chip-lbl">'+(ev?'Profit target left':'Buffer target left')+'</div><div class="am-bar"><i style="width:'+tgt+'%"></i></div></div>'
+   +'<div class="chip"><div class="chip-val '+(c.left<=0?'neg':'')+'">'+fm(c.left)+'</div><div class="chip-lbl">'+(ev?'EOD drawdown left':'Trailing drawdown left')+'</div><div class="am-bar"><i style="width:'+ddp+'%;background:'+(ddp<35?'var(--bear2)':'var(--ac2)')+'"></i></div></div>'
+   +'</div>'
+   +(a.passedOn?'<div class="am-h">Passed on <b>'+fd(a.passedOn)+'</b>. Continue on the linked funded account.</div>':c.breach?'<div class="am-h neg">Drawdown breached on '+fd(c.breach)+'. This account is closed.</div>':'')
+   +'</div>'+tof
+   +'<div class="card am-pad"><div class="am-f"><div class="lf"><label>Date</label><input type="date" id="am-ed" value="'+dv+'" min="'+a.start+'"></div><div class="lf"><label>PnL ($)</label><input type="number" step="0.01" id="am-ep" placeholder="e.g. 250 or -120"></div><button class="modal-save" data-log="1"'+(closed?' disabled style="opacity:.4;cursor:not-allowed"':'')+'>Add day</button></div>'
+   +'<div class="am-h">'+(closed?'This account is closed, so no more days can be added.':'This day will be filed under <b id="am-wkp"></b>. Logging a date that already exists replaces it.')+'</div></div>'
+   +'<div class="am-2"><div class="card am-pad"><div class="am-tw"><table class="am-t"><thead><tr><th>Week #</th><th>Day</th><th>Date</th><th>PnL</th><th>Current balance</th><th>'+(ev?'Profit target':'Buffer target')+'</th><th>'+(ev?'EOD DD left':'TDD left')+'</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'
+   +'<div class="card am-pad"><div class="am-tw"><table class="am-t w"><thead><tr><th>Week #</th><th>Total PnL</th><th>%</th></tr></thead><tbody>'+wr+'</tbody></table></div></div></div>';
+  prev();
+}
+function prev(){var e=q('#am-ed'),w=q('#am-wkp'),a=cur();if(e&&w&&e.value&&a)w.textContent=e.value<a.start?'Before start':'Week '+('0'+wk(a,e.value)).slice(-2)+' ('+dow(e.value)+')';}
+function rulePv(){
+  var s=+q('#am-sz').value,t=q('#am-ty').value,r=RULES[s][t];
+  q('#am-pv').innerHTML=t==='eval'?'Evaluation: <b>'+fm(r.target)+'</b> profit target with <b>'+fm(r.dd)+'</b> EOD drawdown. Passing creates a funded account.':'Funded: <b>'+fm(r.dd)+'</b> trailing drawdown'+(q('#am-fm').value==='TOF'?', 15% consistency and a minimum of 7 trading days':'')+'.';
+}
+var sp=q('#sp-acct');
+sp.addEventListener('click',function(e){
+  var t=e.target.closest('button');if(!t)return;var a=cur();
+  if(t.dataset.sel){amS.sel=t.dataset.sel;armed=false;save();render();}
+  else if(t.dataset.log){if(t.disabled)return;var err=addEntry(a,q('#am-ed').value,parseFloat(q('#am-ep').value));if(err)toast(err);else{armed=false;render();}}
+  else if(t.dataset.del){a.entries=a.entries.filter(function(x){return x.d!==t.dataset.del;});if(a.passedOn&&!calc(a).pass)a.passedOn=null;save();render();}
+  else if(t.dataset.rm){
+    if(!armed){armed=true;render();setTimeout(function(){if(armed){armed=false;render();}},4000);}
+    else{armed=false;amS.accounts=amS.accounts.filter(function(x){return x.id!==a.id;});save();render();}
+  }
+});
+sp.addEventListener('input',function(e){if(e.target.id==='am-ed')prev();});
+sp.addEventListener('change',function(e){if(e.target.dataset&&e.target.dataset.plat){var a=cur();a.platform=e.target.value;save();render();}});
+q('#am-add').onclick=function(){q('#am-sd').value=today();rulePv();q('#am-modal').classList.add('open');};
+q('#am-cx').onclick=function(){q('#am-modal').classList.remove('open');};
+q('#am-ok').onclick=function(){
+  if(!q('#am-sd').value){toast('Pick a start date.');return;}
+  var a={id:uid(),firm:q('#am-fm').value,platform:q('#am-pl').value,size:+q('#am-sz').value,type:q('#am-ty').value,start:q('#am-sd').value,entries:[]};
+  amS.accounts.push(a);amS.sel=a.id;save();q('#am-modal').classList.remove('open');render();
+};
+['#am-sz','#am-ty','#am-fm'].forEach(function(i){q(i).addEventListener('change',rulePv);});
+q('#am-fm').innerHTML=Object.keys(FIRMS).map(function(k){return '<option value="'+k+'">'+FIRMS[k].n+'</option>';}).join('');
+q('#am-pl').innerHTML=PLATFORMS.map(function(p){return '<option>'+p+'</option>';}).join('');
+window.amRender=render;
+render();
+})();
+
 </script>
 </body>
 </html>
