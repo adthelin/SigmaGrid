@@ -415,6 +415,9 @@ body[data-accent]:not([data-accent="blue"]):not([data-theme="light"]) #pg-app{ba
 .am-2{display:grid;grid-template-columns:2fr 1fr;gap:16px}@media(max-width:900px){.am-2{grid-template-columns:1fr}}
 .am-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.am-form .lf.w{grid-column:span 2}
 .am-del{color:var(--bear2)!important;border-color:var(--bear2)!important}
+.am-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.am-tabs button{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:7px 14px;color:var(--tx2);cursor:pointer;font-family:var(--ff);font-size:12px;font-weight:600}
+.am-tabs button.on{border-color:var(--ac2);color:var(--ac2)}
 @media print{#sp-acct{display:none!important}}
 </style>
 </head>
@@ -692,6 +695,16 @@ body[data-accent]:not([data-accent="blue"]):not([data-theme="light"]) #pg-app{ba
         </div>
         <div class="am-h" id="am-pv"></div>
         <div class="modal-actions"><button class="modal-cancel" id="am-cx">Cancel</button><button class="modal-save" id="am-ok">Add account</button></div>
+      </div></div>
+      <div class="modal-overlay" id="am-pmodal"><div class="modal">
+        <div class="modal-title">Request payout</div>
+        <div class="modal-sub">This moves the current cycle into its own Payout tab and starts a fresh cycle from your new balance.</div>
+        <div class="am-form">
+          <div class="lf"><label>Payout date</label><input type="date" id="am-pd"></div>
+          <div class="lf"><label>Payout amount ($)</label><input type="number" step="0.01" id="am-pa" placeholder="e.g. 500"></div>
+        </div>
+        <div class="am-h" id="am-pp"></div>
+        <div class="modal-actions"><button class="modal-cancel" id="am-pcx">Cancel</button><button class="modal-save" id="am-pok">Request payout</button></div>
       </div></div>
     </div>
     <div class="subpg" id="sp-learn">
@@ -2530,9 +2543,9 @@ try{var _amr=JSON.parse(localStorage.getItem('sg-accounts')||'null');if(_amr&&_a
 var FIRMS={MFFU:{n:'MyFundedFutures',lock:1},TOF:{n:'TopOneFutures',lock:0},ALPHA:{n:'Alphafunded',lock:1},TPT:{n:'TakeProfitTrader',lock:1},LUCID:{n:'Lucid',lock:1}};
 var PLATFORMS=['Tradovate','Fintevo','Hyperprop'];
 var RULES={50000:{eval:{dd:2000,target:3000},funded:{dd:2000}},25000:{eval:{dd:1000,target:1250},funded:{dd:1000}}};
-var BUF=100;                                      // funded buffer above the drawdown; drawdown locks once reached
-var TOP={dll:500,cons:0.15,min:{25000:1250,50000:2500}};  // TopOneFutures funded: DLL, consistency, minimum payout profit by account size
-var armed=false;
+var BUF=100;                                   // funded buffer above the drawdown; drawdown locks once reached
+var TOP={dll:500,cons:0.15,pct:0.05};          // TopOneFutures funded: DLL, 15% consistency, min payout profit = 5% of the cycle's starting balance
+var armed=false,vw='cur';
 var q=function(s){return document.querySelector(s);};
 var save=function(){try{localStorage.setItem('sg-accounts',JSON.stringify(amS));}catch(e){}};
 var uid=function(){return Math.random().toString(36).slice(2,9);};
@@ -2542,13 +2555,16 @@ function D(s){return new Date(s+'T00:00:00Z');}
 function iso(d){return d.toISOString().slice(0,10);}
 function dow(s){return D(s).toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'});}
 function fd(s){return D(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});}
-function wk(a,d){return Math.floor((D(d)-D(a.start))/6048e5)+1;}
+function base(a){return a.base||a.size;}                 // balance the current cycle started from
+function cst(a){return a.cstart||a.start;}               // date the current cycle started
+function wk(a,d){return Math.floor((D(d)-D(cst(a)))/6048e5)+1;}
 function today(){return new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);}
 function nextDay(s){var d=D(s);do{d.setUTCDate(d.getUTCDate()+1);}while(d.getUTCDay()===0||d.getUTCDay()===6);return iso(d);}
 function cls(v){return v<0?'neg':v>0?'pos':'';}
+function cents(x){return Math.ceil(x*100-1e-6)/100;}
 
 function calc(a){
-  var r=RULES[a.size][a.type],st=a.size,ev=a.type==='eval';
+  var r=RULES[a.size][a.type],st=base(a),ev=a.type==='eval';
   var bal=st,peak=st,dll=0,pass=null,breach=null,rows=[];
   a.entries.slice().sort(function(x,y){return x.d<y.d?-1:1;}).forEach(function(e){
     bal+=e.p;peak=Math.max(peak,bal);if(e.p<=-TOP.dll)dll++;
@@ -2562,8 +2578,16 @@ function calc(a){
   var l=rows.length?rows[rows.length-1]:{bal:st,buf:ev?r.target:r.dd+BUF,left:r.dd};
   return {rows:rows,r:r,ev:ev,dll:dll,pass:pass,breach:breach,bal:l.bal,pnl:l.bal-st,buf:l.buf,left:l.left};
 }
+// TopOneFutures payout status for the current cycle
+function tofCalc(c,a){
+  var st=base(a),mp=cents(st*TOP.pct);
+  var best=Math.max.apply(null,[0].concat(c.rows.map(function(x){return x.p;})));
+  var byBest=cents(best/TOP.cons),tg=Math.max(mp,byBest),left=Math.max(0,tg-c.pnl),cap=tg*TOP.cons;
+  var pct=c.pnl>0?best/c.pnl:null,okC=pct!==null&&pct<=TOP.cons+1e-9;
+  return {st:st,mp:mp,best:best,byBest:byBest,tg:tg,left:left,cap:cap,days:left>0?Math.ceil(left/cap-1e-9):0,pct:pct,okC:okC,ready:c.rows.length>0&&left<=0&&okC};
+}
 function addEntry(a,d,p){
-  if(!d||d<a.start)return 'Pick a date on or after the start date ('+fd(a.start)+').';
+  if(!d||d<cst(a))return 'Pick a date on or after '+fd(cst(a))+'.';
   if(!isFinite(p))return 'Enter the day\u2019s PnL, for example 250 or -120.';
   var e=a.entries.filter(function(x){return x.d===d;})[0];
   if(e)e.p=p;else a.entries.push({d:d,p:p});
@@ -2576,10 +2600,31 @@ function addEntry(a,d,p){
   }
   save();return null;
 }
+function doPayout(a,date,amt){
+  var c=calc(a),t=tofCalc(c,a);
+  a.payouts=a.payouts||[];
+  a.payouts.push({id:uid(),date:date,amount:amt,startBal:base(a),endBal:c.bal,profit:c.pnl,best:t.best,target:t.tg,pct:t.pct,start:cst(a),entries:a.entries});
+  a.base=Math.round((c.bal-amt)*100)/100;a.cstart=nextDay(date);a.entries=[];vw='cur';save();
+}
+function undoPayout(a){
+  var p=a.payouts[a.payouts.length-1];
+  if(a.entries.length){toast('Clear the days in the current cycle first, then undo the payout.');return;}
+  a.entries=p.entries;a.base=p.startBal;a.cstart=p.start;a.payouts.pop();vw='cur';save();
+}
 function badge(a,c){
   return a.passedOn?'<i class="am-b p">\u2713 Passed</i>':c.breach?'<i class="am-b d">Breached</i>':a.type==='eval'?'<i class="am-b">Eval</i>':'<i class="am-b f">Funded</i>';
 }
 function cur(){return amS.accounts.filter(function(x){return x.id===amS.sel;})[0];}
+function tables(c,del){
+  var r=c.r,W={};c.rows.forEach(function(x){W[x.wk]=(W[x.wk]||0)+x.p;});
+  var wmax=Math.max.apply(null,[4].concat(Object.keys(W).map(Number))),wr='';
+  for(var w=1;w<=wmax;w++){var v=W[w]||0;wr+='<tr><td>'+('0'+w).slice(-2)+'</td><td class="'+cls(v)+'">'+fm(v)+'</td><td class="'+cls(v)+'">'+pc(v/r.dd*100)+'</td></tr>';}
+  var rows=c.rows.map(function(x){return '<tr><td>'+('0'+x.wk).slice(-2)+'</td><td>'+dow(x.d)+'</td><td>'+fd(x.d)+'</td><td class="'+cls(x.p)+'">'+fm(x.p,1)+'</td><td>'+fm(x.bal)+'</td><td>'+(x.buf>0?fm(x.buf):'\u2713 Reached')+'</td><td class="'+(x.left<=0?'neg':'')+'">'+fm(x.left)+'</td><td>'+(del?'<button class="am-x" data-del="'+x.d+'" aria-label="Delete day">\u00d7</button>':'')+'</td></tr>';}).join('')
+    ||'<tr><td colspan="8" style="text-align:center;color:var(--tx3);padding:26px;font-family:var(--ff)">No days logged yet. Add your first day&rsquo;s PnL above.</td></tr>';
+  var ev=c.ev;
+  return '<div class="am-2"><div class="card am-pad"><div class="am-tw"><table class="am-t"><thead><tr><th>Week #</th><th>Day</th><th>Date</th><th>PnL</th><th>Current balance</th><th>'+(ev?'Profit target':'Buffer target')+'</th><th>'+(ev?'EOD DD left':'TDD left')+'</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'
+   +'<div class="card am-pad"><div class="am-tw"><table class="am-t w"><thead><tr><th>Week #</th><th>Total PnL</th><th>%</th></tr></thead><tbody>'+wr+'</tbody></table></div></div></div>';
+}
 
 function render(){
   var A=amS.accounts,cards=q('#am-cards'),det=q('#am-detail');
@@ -2589,75 +2634,95 @@ function render(){
     det.innerHTML='';return;
   }
   if(!cur())amS.sel=A[0].id;
-  cards.innerHTML=A.map(function(a,i){var c=calc(a);
-    return '<button class="am-c'+(a.id===amS.sel?' on':'')+'" data-sel="'+a.id+'"><span class="r"><b>ACC NO.'+(i+1)+'</b>'+badge(a,c)+'</span><span class="am-fn">'+FIRMS[a.firm].n+'</span><span class="am-s">$'+a.size/1000+'K '+(a.type==='eval'?'Evaluation':'Funded')+'</span>'+(a.platform?'<span class="am-s">'+a.platform+'</span>':'')+'<span class="am-bal">'+fm(c.bal)+'</span><span class="am-s">'+(a.type==='eval'?'EOD':'Trailing')+' DD left '+fm(c.left)+'</span></button>';}).join('');
-  var a=cur(),idx=A.indexOf(a),c=calc(a),ev=c.ev,r=c.r;
-  var closed=!!a.passedOn||!!c.breach;
-  var lastD=c.rows.length?c.rows[c.rows.length-1].d:null,nd=lastD?nextDay(lastD):a.start;
-  var dv=nd>today()?(today()<a.start?a.start:today()):nd;
-  var tgt=ev?Math.min(100,Math.max(0,c.pnl/r.target*100)):Math.min(100,Math.max(0,(1-c.buf/(r.dd+BUF))*100));
-  var ddp=Math.min(100,Math.max(0,c.left/r.dd*100));
-  var W={};c.rows.forEach(function(x){W[x.wk]=(W[x.wk]||0)+x.p;});
-  var wmax=Math.max.apply(null,[4].concat(Object.keys(W).map(Number))),wr='';
-  for(var w=1;w<=wmax;w++){var v=W[w]||0;wr+='<tr><td>'+('0'+w).slice(-2)+'</td><td class="'+cls(v)+'">'+fm(v)+'</td><td class="'+cls(v)+'">'+pc(v/r.dd*100)+'</td></tr>';}
-  var tof='';
-  if(!ev&&a.firm==='TOF'){
-    // Payout = at least the minimum profit AND highest day <= 15% of total profit
-    var mp=TOP.min[a.size],best=Math.max.apply(null,[0].concat(c.rows.map(function(x){return x.p;})));
-    var byBest=Math.ceil(best/TOP.cons*100-1e-6)/100,tg=Math.max(mp,byBest),left=Math.max(0,tg-c.pnl),cap=tg*TOP.cons;
-    var dleft=left>0?Math.ceil(left/cap-1e-9):0,pct=c.pnl>0?best/c.pnl:null;
-    var okC=pct!==null&&pct<=TOP.cons+1e-9,ready=left<=0&&okC;
-    tof='<div class="card am-pad"><div class="am-ph"><h3>TopOneFutures payout</h3><i class="am-b '+(ready?'p':'f')+'">'+(ready?'Payout ready':'Not yet')+'</i></div><div class="am-rule">'
-      +'<div class="'+(left<=0?'ok':'no')+'"><small>Profit needed for payout</small><b>'+fm(tg)+'</b><small>'+(byBest>mp?'Highest day '+fm(best)+' \u00f7 15%':'Minimum payout profit')+'</small></div>'
-      +'<div class="'+(left<=0?'ok':'no')+'"><small>Still to make</small><b>'+(left>0?fm(left):'\u2713 Reached')+'</b><small>Profit so far '+fm(c.pnl)+'</small></div>'
-      +'<div class="'+(okC?'ok':'no')+'"><small>Consistency (highest day \u00f7 total profit)</small><b>'+(pct===null?'No profit yet':(pct*100).toFixed(2)+'%')+'</b><small>Limit 15%</small></div>'
-      +'<div class="'+(left<=0?'ok':'no')+'"><small>Min trading days left</small><b>'+(left>0?dleft:'\u2713 Done')+'</b><small>'+(left>0?'If each day stays \u2264 '+fm(cap):'')+'</small></div></div>'
-      +'<div class="am-h">A payout needs at least <b>'+fm(mp)+'</b> profit with your highest day no more than 15% of total profit. A bigger winning day raises the profit you need. DLL hits so far: <b>'+c.dll+'</b> (days losing '+fm(TOP.dll)+' or more).</div></div>';
-  }
-  var rows=c.rows.map(function(x){return '<tr><td>'+('0'+x.wk).slice(-2)+'</td><td>'+dow(x.d)+'</td><td>'+fd(x.d)+'</td><td class="'+cls(x.p)+'">'+fm(x.p,1)+'</td><td>'+fm(x.bal)+'</td><td>'+(x.buf>0?fm(x.buf):'\u2713 Reached')+'</td><td class="'+(x.left<=0?'neg':'')+'">'+fm(x.left)+'</td><td><button class="am-x" data-del="'+x.d+'" aria-label="Delete day">\u00d7</button></td></tr>';}).join('')
-    ||'<tr><td colspan="8" style="text-align:center;color:var(--tx3);padding:26px;font-family:var(--ff)">No days logged yet. Add your first day&rsquo;s PnL above.</td></tr>';
+  cards.innerHTML=A.map(function(a,i){var c=calc(a),n=(a.payouts||[]).length;
+    return '<button class="am-c'+(a.id===amS.sel?' on':'')+'" data-sel="'+a.id+'"><span class="r"><b>ACC NO.'+(i+1)+'</b>'+badge(a,c)+'</span><span class="am-fn">'+FIRMS[a.firm].n+'</span><span class="am-s">$'+a.size/1000+'K '+(a.type==='eval'?'Evaluation':'Funded')+'</span>'+(a.platform?'<span class="am-s">'+a.platform+'</span>':'')+(n?'<span class="am-s">'+n+' payout'+(n>1?'s':'')+'</span>':'')+'<span class="am-bal">'+fm(c.bal)+'</span><span class="am-s">'+(a.type==='eval'?'EOD':'Trailing')+' DD left '+fm(c.left)+'</span></button>';}).join('');
+  var a=cur(),idx=A.indexOf(a),P=a.payouts||[],pv=null;
+  if(vw!=='cur'){pv=P.filter(function(p){return p.id===vw;})[0]||null;if(!pv)vw='cur';}
+  var src=pv?{firm:a.firm,size:a.size,type:a.type,base:pv.startBal,cstart:pv.start,entries:pv.entries}:a;
+  var c=calc(src),ev=c.ev,r=c.r,closed=!pv&&(!!a.passedOn||!!c.breach);
   var plat='<span><select data-plat="1" aria-label="Platform"><option value="">Platform</option>'+PLATFORMS.map(function(p){return '<option'+(p===a.platform?' selected':'')+'>'+p+'</option>';}).join('')+'</select></span>';
-  det.innerHTML=
-   '<div class="card am-pad"><div class="am-ph"><div><h3>ACC NO.'+(idx+1)+' &middot; '+FIRMS[a.firm].n+' '+badge(a,c)+'</h3><div class="am-ch">'+plat+'<span>$'+a.size.toLocaleString()+'</span><span>'+(ev?'Evaluation':'Funded')+'</span><span>Started '+fd(a.start)+'</span>'
-   +(ev?'<span>Profit target '+fm(r.target)+'</span><span>EOD drawdown '+fm(r.dd)+'</span>':'<span>Trailing drawdown '+fm(r.dd)+'</span>')+'</div></div>'
-   +'<button class="modal-cancel'+(armed?' am-del':'')+'" data-rm="1">'+(armed?'Click again to delete':'Delete account')+'</button></div>'
-   +'<div class="stat-chips">'
-   +'<div class="chip"><div class="chip-val">'+fm(c.bal)+'</div><div class="chip-lbl">Current balance</div><div class="'+cls(c.pnl)+'" style="font-size:12px;margin-top:6px;font-family:var(--fm)">'+fm(c.pnl,1)+' total PnL</div></div>'
+  var tabs=P.length?'<div class="am-tabs"><button data-vw="cur" class="'+(!pv?'on':'')+'">Current cycle</button>'+P.map(function(p,i){return '<button data-vw="'+p.id+'" class="'+(pv&&pv.id===p.id?'on':'')+'">Payout #'+(i+1)+' &middot; '+fm(p.amount)+'</button>';}).join('')+'</div>':'';
+  var head='<div class="am-ph"><div><h3>ACC NO.'+(idx+1)+' &middot; '+FIRMS[a.firm].n+' '+badge(a,c)+'</h3><div class="am-ch">'+plat+'<span>$'+a.size.toLocaleString()+'</span><span>'+(ev?'Evaluation':'Funded')+'</span><span>Started '+fd(a.start)+'</span>'
+    +(ev?'<span>Profit target '+fm(r.target)+'</span><span>EOD drawdown '+fm(r.dd)+'</span>':'<span>Trailing drawdown '+fm(r.dd)+'</span>')
+    +(P.length?'<span>Cycle '+(P.length+1)+' from '+fm(base(a))+'</span>':'')+'</div></div>'
+    +'<button class="modal-cancel'+(armed?' am-del':'')+'" data-rm="1">'+(armed?'Click again to delete':'Delete account')+'</button></div>';
+  var html=tabs;
+  if(pv){
+    var isLast=P[P.length-1].id===pv.id;
+    html+='<div class="card am-pad">'+head+'<div class="stat-chips">'
+     +'<div class="chip"><div class="chip-val pos">'+fm(pv.amount)+'</div><div class="chip-lbl">Payout amount &middot; '+fd(pv.date)+'</div></div>'
+     +'<div class="chip"><div class="chip-val">'+fm(pv.profit)+'</div><div class="chip-lbl">Cycle profit</div></div>'
+     +'<div class="chip"><div class="chip-val">'+fm(pv.endBal)+'</div><div class="chip-lbl">Balance before payout</div></div>'
+     +'<div class="chip"><div class="chip-val">'+fm(pv.endBal-pv.amount)+'</div><div class="chip-lbl">Balance after payout</div></div></div>'
+     +'<div class="am-h">Cycle started from '+fm(pv.startBal)+' on '+fd(pv.start)+'. Highest day '+fm(pv.best)+', consistency '+(pv.pct===null?'n/a':(pv.pct*100).toFixed(2)+'%')+', profit target was '+fm(pv.target)+'.'
+     +(isLast?' <button class="modal-cancel" data-undo="1" style="margin-left:8px">Undo payout</button>':'')+'</div></div>'+tables(c,false);
+    det.innerHTML=html;return;
+  }
+  var ddp=Math.min(100,Math.max(0,c.left/r.dd*100));
+  var tgt=ev?Math.min(100,Math.max(0,c.pnl/r.target*100)):Math.min(100,Math.max(0,(1-c.buf/(r.dd+BUF))*100));
+  html+='<div class="card am-pad">'+head+'<div class="stat-chips">'
+   +'<div class="chip"><div class="chip-val">'+fm(c.bal)+'</div><div class="chip-lbl">Current balance</div><div class="'+cls(c.pnl)+'" style="font-size:12px;margin-top:6px;font-family:var(--fm)">'+fm(c.pnl,1)+(P.length?' this cycle':' total PnL')+'</div></div>'
    +'<div class="chip"><div class="chip-val">'+(c.buf>0?fm(c.buf):'\u2713 Reached')+'</div><div class="chip-lbl">'+(ev?'Profit target left':'Buffer target left')+'</div><div class="am-bar"><i style="width:'+tgt+'%"></i></div></div>'
-   +'<div class="chip"><div class="chip-val '+(c.left<=0?'neg':'')+'">'+fm(c.left)+'</div><div class="chip-lbl">'+(ev?'EOD drawdown left':'Trailing drawdown left')+'</div><div class="am-bar"><i style="width:'+ddp+'%;background:'+(ddp<35?'var(--bear2)':'var(--ac2)')+'"></i></div></div>'
-   +'</div>'
-   +(a.passedOn?'<div class="am-h">Passed on <b>'+fd(a.passedOn)+'</b>. Continue on the linked funded account.</div>':c.breach?'<div class="am-h neg">Drawdown breached on '+fd(c.breach)+'. This account is closed.</div>':'')
-   +'</div>'+tof
-   +'<div class="card am-pad"><div class="am-f"><div class="lf"><label>Date</label><input type="date" id="am-ed" value="'+dv+'" min="'+a.start+'"></div><div class="lf"><label>PnL ($)</label><input type="number" step="0.01" id="am-ep" placeholder="e.g. 250 or -120"></div><button class="modal-save" data-log="1"'+(closed?' disabled style="opacity:.4;cursor:not-allowed"':'')+'>Add day</button></div>'
+   +'<div class="chip"><div class="chip-val '+(c.left<=0?'neg':'')+'">'+fm(c.left)+'</div><div class="chip-lbl">'+(ev?'EOD drawdown left':'Trailing drawdown left')+'</div><div class="am-bar"><i style="width:'+ddp+'%;background:'+(ddp<35?'var(--bear2)':'var(--ac2)')+'"></i></div></div></div>'
+   +(a.passedOn?'<div class="am-h">Passed on <b>'+fd(a.passedOn)+'</b>. Continue on the linked funded account.</div>':c.breach?'<div class="am-h neg">Drawdown breached on '+fd(c.breach)+'. This account is closed.</div>':'')+'</div>';
+  if(!ev&&a.firm==='TOF'){
+    var t=tofCalc(c,a);
+    html+='<div class="card am-pad"><div class="am-ph"><h3>TopOneFutures payout'+(P.length?' &middot; cycle '+(P.length+1):'')+'</h3><div style="display:flex;gap:10px;align-items:center">'
+      +(t.ready?'<i class="am-b p">Payout ready</i><button class="modal-save" data-pay="1">Request payout</button>':'<i class="am-b f">Not yet</i>')+'</div></div><div class="am-rule">'
+      +'<div class="'+(t.left<=0?'ok':'no')+'"><small>Profit needed for payout</small><b>'+fm(t.tg)+'</b><small>'+(t.byBest>t.mp?'Highest day '+fm(t.best)+' \u00f7 15%':'Minimum: 5% of '+fm(t.st))+'</small></div>'
+      +'<div class="'+(t.left<=0?'ok':'no')+'"><small>Still to make</small><b>'+(t.left>0?fm(t.left):'\u2713 Reached')+'</b><small>Profit so far '+fm(c.pnl)+'</small></div>'
+      +'<div class="'+(t.okC?'ok':'no')+'"><small>Consistency (highest day \u00f7 total profit)</small><b>'+(t.pct===null?'No profit yet':(t.pct*100).toFixed(2)+'%')+'</b><small>Limit 15%</small></div>'
+      +'<div class="'+(t.left<=0?'ok':'no')+'"><small>Min trading days left</small><b>'+(t.left>0?t.days:'\u2713 Done')+'</b><small>'+(t.left>0?'If each day stays \u2264 '+fm(t.cap):'')+'</small></div></div>'
+      +'<div class="am-h">A payout needs at least <b>5% of this cycle\u2019s starting balance</b> ('+fm(t.st)+' = '+fm(t.mp)+') in profit, with your highest day no more than 15% of the cycle\u2019s profit. After you request a payout, the cycle moves to its own tab and a fresh one starts from your new balance. DLL hits this cycle: <b>'+c.dll+'</b>.</div></div>';
+  }
+  var lastD=c.rows.length?c.rows[c.rows.length-1].d:null,nd=lastD?nextDay(lastD):cst(a);
+  var dv=nd>today()?(today()<cst(a)?cst(a):today()):nd;
+  html+='<div class="card am-pad"><div class="am-f"><div class="lf"><label>Date</label><input type="date" id="am-ed" value="'+dv+'" min="'+cst(a)+'"></div><div class="lf"><label>PnL ($)</label><input type="number" step="0.01" id="am-ep" placeholder="e.g. 250 or -120"></div><button class="modal-save" data-log="1"'+(closed?' disabled style="opacity:.4;cursor:not-allowed"':'')+'>Add day</button></div>'
    +'<div class="am-h">'+(closed?'This account is closed, so no more days can be added.':'This day will be filed under <b id="am-wkp"></b>. Logging a date that already exists replaces it.')+'</div></div>'
-   +'<div class="am-2"><div class="card am-pad"><div class="am-tw"><table class="am-t"><thead><tr><th>Week #</th><th>Day</th><th>Date</th><th>PnL</th><th>Current balance</th><th>'+(ev?'Profit target':'Buffer target')+'</th><th>'+(ev?'EOD DD left':'TDD left')+'</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'
-   +'<div class="card am-pad"><div class="am-tw"><table class="am-t w"><thead><tr><th>Week #</th><th>Total PnL</th><th>%</th></tr></thead><tbody>'+wr+'</tbody></table></div></div></div>';
-  prev();
+   +tables(c,true);
+  det.innerHTML=html;prev();
 }
-function prev(){var e=q('#am-ed'),w=q('#am-wkp'),a=cur();if(e&&w&&e.value&&a)w.textContent=e.value<a.start?'Before start':'Week '+('0'+wk(a,e.value)).slice(-2)+' ('+dow(e.value)+')';}
+function prev(){var e=q('#am-ed'),w=q('#am-wkp'),a=cur();if(e&&w&&e.value&&a)w.textContent=e.value<cst(a)?'Before this cycle':'Week '+('0'+wk(a,e.value)).slice(-2)+' ('+dow(e.value)+')';}
 function rulePv(){
   var s=+q('#am-sz').value,t=q('#am-ty').value,r=RULES[s][t];
-  q('#am-pv').innerHTML=t==='eval'?'Evaluation: <b>'+fm(r.target)+'</b> profit target with <b>'+fm(r.dd)+'</b> EOD drawdown. Passing creates a funded account.':'Funded: <b>'+fm(r.dd)+'</b> trailing drawdown'+(q('#am-fm').value==='TOF'?', 15% consistency and at least '+fm(TOP.min[s])+' profit for a payout':'')+'.';
+  q('#am-pv').innerHTML=t==='eval'?'Evaluation: <b>'+fm(r.target)+'</b> profit target with <b>'+fm(r.dd)+'</b> EOD drawdown. Passing creates a funded account.':'Funded: <b>'+fm(r.dd)+'</b> trailing drawdown'+(q('#am-fm').value==='TOF'?', 15% consistency and at least '+fm(cents(s*TOP.pct))+' profit for a payout':'')+'.';
+}
+function payPrev(){
+  var a=cur(),c=calc(a),amt=parseFloat(q('#am-pa').value);
+  if(!isFinite(amt)||amt<=0){q('#am-pp').innerHTML='Enter the amount you are withdrawing. Profit this cycle: <b>'+fm(c.pnl)+'</b>.';return;}
+  var nb=Math.round((c.bal-amt)*100)/100,nm=cents(nb*TOP.pct);
+  q('#am-pp').innerHTML='New balance: <b>'+fm(nb)+'</b>. Next payout needs <b>'+fm(nm)+'</b> in new profit (reach <b>'+fm(nb+nm)+'</b>).';
 }
 var sp=q('#sp-acct');
 sp.addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t)return;var a=cur();
-  if(t.dataset.sel){amS.sel=t.dataset.sel;armed=false;save();render();}
+  if(t.dataset.sel){amS.sel=t.dataset.sel;armed=false;vw='cur';save();render();}
+  else if(t.dataset.vw){vw=t.dataset.vw;render();}
   else if(t.dataset.log){if(t.disabled)return;var err=addEntry(a,q('#am-ed').value,parseFloat(q('#am-ep').value));if(err)toast(err);else{armed=false;render();}}
   else if(t.dataset.del){a.entries=a.entries.filter(function(x){return x.d!==t.dataset.del;});if(a.passedOn&&!calc(a).pass)a.passedOn=null;save();render();}
+  else if(t.dataset.pay){var cc=calc(a),ld=cc.rows.length?cc.rows[cc.rows.length-1].d:today();q('#am-pd').value=ld;q('#am-pd').min=ld;q('#am-pa').value='';payPrev();q('#am-pmodal').classList.add('open');}
+  else if(t.dataset.undo){if(confirm('Undo this payout? The days move back into your current cycle.'))undoPayout(a),render();}
   else if(t.dataset.rm){
     if(!armed){armed=true;render();setTimeout(function(){if(armed){armed=false;render();}},4000);}
     else{armed=false;amS.accounts=amS.accounts.filter(function(x){return x.id!==a.id;});save();render();}
   }
 });
-sp.addEventListener('input',function(e){if(e.target.id==='am-ed')prev();});
+sp.addEventListener('input',function(e){if(e.target.id==='am-ed')prev();if(e.target.id==='am-pa')payPrev();});
 sp.addEventListener('change',function(e){if(e.target.dataset&&e.target.dataset.plat){var a=cur();a.platform=e.target.value;save();render();}});
 q('#am-add').onclick=function(){q('#am-sd').value=today();rulePv();q('#am-modal').classList.add('open');};
 q('#am-cx').onclick=function(){q('#am-modal').classList.remove('open');};
 q('#am-ok').onclick=function(){
   if(!q('#am-sd').value){toast('Pick a start date.');return;}
   var a={id:uid(),firm:q('#am-fm').value,platform:q('#am-pl').value,size:+q('#am-sz').value,type:q('#am-ty').value,start:q('#am-sd').value,entries:[]};
-  amS.accounts.push(a);amS.sel=a.id;save();q('#am-modal').classList.remove('open');render();
+  amS.accounts.push(a);amS.sel=a.id;vw='cur';save();q('#am-modal').classList.remove('open');render();
+};
+q('#am-pcx').onclick=function(){q('#am-pmodal').classList.remove('open');};
+q('#am-pok').onclick=function(){
+  var a=cur(),c=calc(a),d=q('#am-pd').value,amt=parseFloat(q('#am-pa').value);
+  if(!d||d<q('#am-pd').min){toast('Pick a payout date on or after your last logged day.');return;}
+  if(!isFinite(amt)||amt<=0){toast('Enter the payout amount.');return;}
+  if(amt>c.pnl+0.005){toast('The payout can\u2019t be more than this cycle\u2019s profit ('+fm(c.pnl)+').');return;}
+  doPayout(a,d,amt);q('#am-pmodal').classList.remove('open');render();toast('Payout recorded. A fresh cycle has started.');
 };
 ['#am-sz','#am-ty','#am-fm'].forEach(function(i){q(i).addEventListener('change',rulePv);});
 q('#am-fm').innerHTML=Object.keys(FIRMS).map(function(k){return '<option value="'+k+'">'+FIRMS[k].n+'</option>';}).join('');
